@@ -212,6 +212,10 @@
            animation: spark .7s ease-out forwards; }
   @keyframes spark { from { transform: translate(0, 0) scale(1); opacity: 1; } to { transform: translate(var(--dx), var(--dy)) scale(0); opacity: 0; } }
 
+  .daynight { padding: 4px 16px; border-radius: 999px; font-weight: bold; font-size: 16px; background: linear-gradient(90deg, #fde68a, #fb923c); color: #3b1d05; box-shadow: 0 0 14px rgba(251, 191, 36, .6); }
+  .daynight.night { background: linear-gradient(90deg, #312e81, #6d28d9); color: #e9d5ff; box-shadow: 0 0 14px rgba(139, 92, 246, .8); }
+  .board.night { box-shadow: 0 0 40px 6px rgba(139, 92, 246, .75), inset 0 0 50px rgba(30, 10, 70, .85); filter: saturate(.85); }
+  .cell.sealed { background: repeating-linear-gradient(45deg, rgba(0,0,0,.55) 0 9px, rgba(90, 90, 110, .5) 9px 18px); border-style: solid; }
   .skills { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; min-height: 0; }
   .skill.armed { background: var(--btn-primary); color: var(--btn-primary-ink); box-shadow: 0 0 0 2px var(--hl), 0 0 14px var(--hl); font-weight: bold; }
   .card.shielded { box-shadow: 0 0 0 3px #7dd3fc, 0 0 18px 3px #7dd3fc; }
@@ -260,6 +264,7 @@
     <div class="hand c" id="handC"></div>
     <span class="score c" id="scoreC">5</span>
   </div>
+  <div class="daynight hidden" id="dayNight"></div>
   <div class="board" id="board"></div>
   <div class="status" id="status"></div>
   <div class="pbar p" id="barP">
@@ -450,17 +455,70 @@ const RAW = [
   ["暁天の鳳", "🦩", 5, 10, 4, 10, "wind"],
   ["奈落の蟲王", "🦗", 9, 8, 6, 5, "poison"],
   ["万象の創造主", "🌌", 7, 6, 8, 8, null],
+  ["三日月の精", "🌒", 7, 6, 6, 11, "ice"],
+  ["星くずの魔人", "🧞", 10, 10, 5, 6, "wind"],
+  ["森の賢エルフ", "🧝", 9, 10, 6, 5, "earth"],
+  ["洞窟のトロル王", "🧌", 5, 6, 10, 10, "poison"],
+  ["紅葉の舞姫", "🍁", 6, 9, 5, 10, "fire"],
+  ["真珠貝の姫", "🦪", 3, 10, 9, 9, "water"],
+  ["雷雨の使者", "⛈️", 9, 3, 9, 9, "thunder"],
+  ["祈りの灯火", "🪔", 6, 8, 8, 8, "holy"],
+  ["星間の旅人", "🧑‍🚀", 8, 7, 8, 8, null],
+  ["盤上の策士", "♟️", 9, 8, 7, 7, null],
+  ["半月の番人", "🌓", 12, 7, 7, 6, "ice"],
+  ["蓮華の巫女", "🪷", 6, 11, 10, 6, "holy"],
+  ["深淵のフグ提督", "🐡", 5, 10, 11, 6, "water"],
+  ["砂原のキリン王", "🦒", 10, 6, 6, 11, "earth"],
+  ["霧の魔術団", "🌫️", 11, 6, 10, 5, "wind"],
+  ["紅薔薇の騎士", "🌹", 10, 3, 10, 10, "fire"],
+  ["毒蜘蛛の女王", "🕸️", 10, 9, 3, 10, "poison"],
+  ["雷鼓の楽師", "🪘", 8, 7, 9, 8, "thunder"],
+  ["異星の来訪者", "👽", 9, 8, 7, 9, null],
+  ["運命の賽", "🎲", 7, 9, 9, 8, null],
+  ["満ちゆく月の使徒", "🌔", 7, 13, 7, 7, "holy"],
+  ["環の星の王", "🪐", 6, 6, 12, 11, "earth"],
+  ["虹の渡し守", "🌈", 6, 5, 11, 12, "wind"],
+  ["大雨の呼び手", "🌧️", 12, 11, 6, 6, "water"],
+  ["鬼火の将軍", "🏮", 5, 12, 6, 11, "fire"],
+  ["氷城の女王", "🏯", 10, 10, 4, 11, "ice"],
+  ["雷光の円盤", "🛸", 11, 10, 10, 3, "thunder"],
+  ["枯れ薔薇の魔女", "🥀", 9, 9, 7, 9, "poison"],
+  ["天秤の審判者", "⚖️", 9, 9, 9, 8, null],
+  ["電脳の侵略者", "👾", 8, 8, 10, 9, null],
+  ["満月の女神", "🌕", 7, 7, 14, 8, "holy"],
+  ["彗星の騎士", "💫", 11, 6, 7, 13, "fire"],
+  ["大鳥居の守護神", "⛩️", 13, 6, 6, 11, "earth"],
+  ["銀河の熱帯魚", "🐠", 7, 13, 11, 6, "water"],
+  ["北風の王", "🌬️", 11, 6, 13, 6, "wind"],
+  ["雪原の雪だるま王", "☃️", 11, 11, 11, 4, "ice"],
+  ["紫電の機兵", "🚀", 4, 11, 11, 10, "thunder"],
+  ["墓守の死神", "🪦", 10, 9, 9, 8, "poison"],
+  ["古時計の番人", "🕰️", 8, 10, 10, 9, null],
+  ["王冠の姫君", "👸", 10, 9, 8, 10, null],
+  ["新月の魔王", "🌑", 8, 8, 7, 15, "poison"],
+  ["太陽の化身", "🌞", 14, 12, 6, 7, "fire"],
+  ["星海の創世竜", "🌠", 12, 14, 6, 6, "holy"],
+  ["霊峰の神", "🗻", 6, 7, 14, 12, "earth"],
+  ["満ち欠けの海王", "🌘", 7, 12, 6, 13, "water"],
+  ["雲海の天帝", "☁️", 4, 12, 12, 11, "wind"],
+  ["凍てつく一番星", "⭐", 11, 4, 12, 11, "ice"],
+  ["天雷の皇帝", "🤴", 8, 10, 10, 10, "thunder"],
+  ["時空の観測者", "🛰️", 10, 9, 10, 10, null],
+  ["終焉と始まりの王", "🫅", 11, 10, 9, 9, null],
 ];
-// レベルは四辺の合計値で決まる： 10〜11=Lv1, 12〜13=Lv2, … 26〜27=Lv9, 28以上=Lv10
-const levelOf = sum => Math.min(10, Math.max(1, Math.floor((sum - 10) / 2) + 1));
+// レベルは四辺の合計値で決まる： 10〜11=Lv1, 12〜13=Lv2, … 36〜37=Lv14, 38以上=Lv15（Lv11以上は新大陸のカード）
+const MAXV = 15;   // 辺の最大値。10=A, 11=B, … 15=F
+const levelOf = sum => Math.min(15, Math.max(1, Math.floor((sum - 10) / 2) + 1));
 const CARDS = RAW.map(([name, art, t, r, b, l, el], id) => ({ id, name, art, v: [t, r, b, l], el, sum: t + r + b + l, lv: levelOf(t + r + b + l) }));
-const LEVELS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+const LEVELS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
 const byLevel = lv => CARDS.filter(c => c.lv === lv);
 // 方向: 0=上 1=右 2=下 3=左
 const DIRS = [[-1, 0], [0, 1], [1, 0], [0, -1]];
 const OPP = [2, 3, 0, 1];
-const RULE_NAMES = { open: "オープン", same: "セイム", sameWall: "セイムウォール", plus: "プラス", elemental: "エレメンタル", random: "ランダム", suddenDeath: "サドンデス" };
-const NO_RULES = { open: false, same: false, sameWall: false, plus: false, elemental: false, random: false, suddenDeath: false };
+const RULE_NAMES = { open: "オープン", same: "セイム", sameWall: "セイムウォール", plus: "プラス", elemental: "エレメンタル", random: "ランダム", suddenDeath: "サドンデス",
+                     dayNight: "昼夜", seal: "封印", chain: "連鎖" };
+const NO_RULES = { open: false, same: false, sameWall: false, plus: false, elemental: false, random: false, suddenDeath: false,
+                   dayNight: false, seal: false, chain: false, alwaysNight: false, dnPeriod: 2 };
 
 // ===================== 冒険データ =====================
 const REGIONS = [
@@ -512,6 +570,48 @@ const REGIONS = [
       { id: "r6c", name: "近衛隊長ヴァン", icon: "🎖️", levels: [8, 9, 9, 9, 10] },
       { id: "r6z", name: "天空王ソラリス", icon: "🏰", levels: [9, 9, 9, 10, 10], boss: true },
     ] },
+  // ---------- 宵闇の大陸（Lv11〜15） ----------
+  { name: "宵の浜辺", icon: "🌒", els: ["water", "ice"], rules: { open: true, dayNight: true },
+    desc: "昼夜が登場。2手ごとに入れ替わり、夜は小さい数字が勝つ。",
+    opps: [
+      { id: "r7a", name: "夜釣りのサヨ", icon: "🛶", levels: [10, 10, 10, 11, 11] },
+      { id: "r7b", name: "灯台守のロウ", icon: "🗼", levels: [10, 11, 11, 11, 12] },
+      { id: "r7c", name: "星拾いのミラ", icon: "🧺", levels: [11, 11, 11, 12, 12] },
+      { id: "r7z", name: "常夜の漁火ノクト", icon: "🎑", levels: [11, 11, 12, 12, 13], boss: true },
+    ] },
+  { name: "封印の遺跡", icon: "🏛️", els: ["earth", "holy"], rules: { open: true, seal: true, same: true, plus: true },
+    desc: "封印が登場。1マスが封じられ、8マスで勝負する。",
+    opps: [
+      { id: "r8a", name: "発掘屋のガラ", icon: "🪏", levels: [11, 11, 12, 12, 12] },
+      { id: "r8b", name: "碑文読みのセナ", icon: "📜", levels: [11, 12, 12, 12, 13] },
+      { id: "r8c", name: "石工の長ドルン", icon: "🧱", levels: [12, 12, 12, 13, 13] },
+      { id: "r8z", name: "遺跡の番人オベリス", icon: "🗝️", levels: [12, 12, 13, 13, 14], boss: true },
+    ] },
+  { name: "こだまの峡谷", icon: "⛓️", els: ["fire", "thunder"], rules: { chain: true, elemental: true, dayNight: true },
+    desc: "連鎖が登場。奪ったカードがさらに隣を奪う。相手の手札は見えない。",
+    opps: [
+      { id: "r9a", name: "山彦のトウ", icon: "📣", levels: [12, 12, 13, 13, 13] },
+      { id: "r9b", name: "火花職人のリズ", icon: "🎆", levels: [12, 13, 13, 13, 14] },
+      { id: "r9c", name: "谷渡りのハヤテ", icon: "🪢", levels: [13, 13, 13, 14, 14] },
+      { id: "r9z", name: "鏡の魔女ミラージュ", icon: "🪞", levels: [13, 13, 14, 14, 15], boss: true },
+    ] },
+  { name: "星の頂", icon: "🌠", els: Object.keys(ELEMENTS), rules: { dayNight: true, seal: true, chain: true, same: true, sameWall: true, plus: true },
+    desc: "昼夜・封印・連鎖がすべて重なる、宵闇の大陸の最後の地。",
+    opps: [
+      { id: "r10a", name: "星図描きのアル", icon: "🗺️", levels: [13, 13, 14, 14, 14] },
+      { id: "r10b", name: "天文台のヴェガ", icon: "🔭", levels: [13, 14, 14, 14, 15] },
+      { id: "r10c", name: "流星の騎士シリウス", icon: "🌟", levels: [14, 14, 14, 15, 15] },
+      { id: "r10z", name: "星詠みの主ポラリス", icon: "💫", levels: [14, 15, 15, 15, 15], boss: true },
+    ] },
+];
+REGIONS.forEach((r, i) => { r.cont = i < 6 ? 0 : 1; });
+const CONTINENTS = ["🌍 はじまりの大陸", "🌌 宵闇の大陸"];
+// 遺物：新大陸のボスが落とす装備。1つだけ身につけられる
+const RELICS = [
+  { key: "compass", boss: "r7z", icon: "🧭", name: "暁の羅針盤", desc: "対戦が必ずあなたの先攻で始まる（ボスの特別ルールが優先）" },
+  { key: "amulet", boss: "r8z", icon: "📿", name: "月の護符", desc: "あなたが置いたカードは、属性マスのマイナスを受けない" },
+  { key: "scale", boss: "r9z", icon: "⚖️", name: "金の天秤", desc: "もらえる経験値とゴールドが1.5倍になる" },
+  { key: "crown", boss: "r10z", icon: "👑", name: "星の王冠", desc: "スキルをもう1個多く持ち込める" },
 ];
 const STORY = [
  {
@@ -641,10 +741,98 @@ const STORY = [
   "post": "みごとだ…。そなたこそ、まことのカード使い。この空は、そなたのものだ。"
  }
 ];
+STORY.push(...[
+ {
+  "intro": [
+   [
+    "🧭",
+    "案内人ピコ",
+    "海をこえて「宵闇の大陸」に着いたよ。ここは「宵の浜辺」。空がすぐ暗くなるんだ。"
+   ],
+   [
+    "🧭",
+    "案内人ピコ",
+    "この大陸には「昼夜」のルールがある。2手ごとに昼と夜が入れ替わって、夜は小さい数字のほうが勝つ！ 弱いカードにも出番があるよ。数字もA（10）より上、F（15）まであるんだ。"
+   ]
+  ],
+  "twist": {
+   "key": "eternal",
+   "name": "明けない夜",
+   "desc": "対戦のあいだずっと夜（小さい数字が勝つ）"
+  },
+  "pre": "夜しか知らぬ浜へようこそ。ここでは、強さこそが弱さだ。",
+  "post": "…朝日とは、こうもまぶしいものか。遺跡へ進め。封じられた盤がおまえを待つ。"
+ },
+ {
+  "intro": [
+   [
+    "🧭",
+    "案内人ピコ",
+    "古い石の柱がならんでる…「封印の遺跡」だ。"
+   ],
+   [
+    "🧭",
+    "案内人ピコ",
+    "ここでは盤面の1マスが封印されていて、カードを置けない。8マスの勝負になるから、いつもと置き方を変えないとね。"
+   ]
+  ],
+  "twist": {
+   "key": "seal2",
+   "name": "二重封印",
+   "desc": "封印されるマスが2つになる（7マスで勝負）"
+  },
+  "pre": "我は遺跡の番人。封印は二つ。狭き盤で、汝の知恵を見せよ。",
+  "post": "封印は解かれた。峡谷では、ひとつの勝ちが次の勝ちを呼ぶ。心せよ。"
+ },
+ {
+  "intro": [
+   [
+    "🧭",
+    "案内人ピコ",
+    "声がひびくね。「こだまの峡谷」だよ。"
+   ],
+   [
+    "🧭",
+    "案内人ピコ",
+    "ここのルールは「連鎖」。カードを奪うと、そのカードがまた隣を奪う。1手で盤面がひっくり返るから、最後まで油断しないで！"
+   ]
+  ],
+  "twist": {
+   "key": "mirror",
+   "name": "鏡写し",
+   "desc": "ボスはあなたのデッキと同じカードを使い、その全辺が+1されている"
+  },
+  "pre": "ふふ、わたしはあなた。あなたより、ほんの少しだけ強いあなた。",
+  "post": "あら、本物のほうが強かったのね。さあ、星の頂へ。この大陸の主がいるわ。"
+ },
+ {
+  "intro": [
+   [
+    "🧭",
+    "案内人ピコ",
+    "ここが「星の頂」。大陸でいちばん空に近い場所だ。"
+   ],
+   [
+    "🧭",
+    "案内人ピコ",
+    "昼夜・封印・連鎖、ぜんぶが重なる最後の地。集めた遺物とスキルを、ここで使いきろう！"
+   ]
+  ],
+  "twist": {
+   "key": "dawn",
+   "name": "明滅",
+   "desc": "昼と夜が1手ごとに入れ替わる"
+  },
+  "pre": "星は瞬き、昼と夜は一手ごとに巡る。旅人よ、その目で流れを読みきれるか。",
+  "post": "見事…。昼も夜も、そなたの味方であった。星々は、そなたの名を覚えておこう。"
+ }
+]);
+const MIDDLE = [["🧭", "案内人ピコ", "すごい！ 天空の王に勝っちゃった！"],
+  ["🧭", "案内人ピコ", "王さまが、海のむこうの「宵闇の大陸」へ渡る船を出してくれるって。そこにはA（10）をこえる数字のカードと、見たことのないルールがあるらしいよ。"]];
 const PROLOGUE = [["🧭", "案内人ピコ", "やあ、新しいカード使いさん！ ぼくは案内人のピコ。"],
   ["🧭", "案内人ピコ", "この世界では、3×3の盤面でカードを奪い合う「ルミナ・スクエア」で腕をきそうんだ。"],
   ["🧭", "案内人ピコ", "勝てば相手のカードが1枚もらえて、経験値とゴールドも手に入る。6つの地方をめぐって、天空の城の王をめざそう！"]];
-const ENDING = [["🧭", "案内人ピコ", "やったね！ 6つの地方をすべて制覇したよ！"],
+const ENDING = [["🧭", "案内人ピコ", "やったね！ 2つの大陸をすべて制覇したよ！"],
   ["🧭", "案内人ピコ", "でも旅は終わらない。図鑑のカード、ぜんぶ集められるかな？"]];
 REGIONS.forEach((r, i) => r.opps.forEach(o => { o.region = i; if (o.boss) Object.assign(o, { twist: STORY[i].twist, pre: STORY[i].pre, post: STORY[i].post }); }));
 const ALL_OPPS = REGIONS.flatMap(r => r.opps);
@@ -656,14 +844,14 @@ function newSave() {
   const starters = [...byLevel(1).slice(0, 3), ...byLevel(2).slice(0, 4)].map(c => c.id);
   const owned = {};
   starters.forEach(id => owned[id] = 1);
-  return { owned, deck: [starters[0], starters[1], starters[3], starters[4], starters[5]], wins: {}, gold: 0, exp: 0, boosts: {}, seen: {}, skills: [] };
+  return { owned, deck: [starters[0], starters[1], starters[3], starters[4], starters[5]], wins: {}, gold: 0, exp: 0, boosts: {}, seen: {}, skills: [], relics: [], relic: null };
 }
 function loadSave() {
   try {
     const s = JSON.parse(localStorage.getItem(SAVE_KEY));
     if (s && s.owned && Array.isArray(s.deck) && s.wins) {
       s.deck = s.deck.filter(id => CARDS[id] && s.owned[id]);
-      s.gold = s.gold || 0; s.exp = s.exp || 0; s.boosts = s.boosts || {}; s.seen = s.seen || {};
+      s.gold = s.gold || 0; s.exp = s.exp || 0; s.boosts = s.boosts || {}; s.seen = s.seen || {}; s.relics = s.relics || []; s.relic = s.relic || null;
       return s;
     }
   } catch (e) { /* 壊れたデータは作り直す */ }
@@ -675,7 +863,7 @@ function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save));
 const beaten = id => (save.wins[id] || 0) > 0;
 const beatenCount = () => ALL_OPPS.filter(o => beaten(o.id)).length;
 // プレイヤーレベル：累計経験値 15×n×(n-1) でLv n（最大10）
-const MAX_PLV = 10;
+const MAX_PLV = 15;
 const lvNeed = n => 15 * n * (n - 1);
 const playerLv = () => { let n = 1; while (n < MAX_PLV && save.exp >= lvNeed(n + 1)) n++; return n; };
 const deckCap = () => BASE_CAP + CAP_PER_WIN * beatenCount() + (playerLv() - 1);
@@ -685,7 +873,7 @@ const cid = x => x % 1000;
 const cardOf = x => CARDS[x % 1000];
 const boostOf = x => Math.floor(x / 1000) % 10 - 1;
 const modOf = x => [0, 1, -1][Math.floor(x / 10000)];
-const valOf = (x, d) => Math.max(1, Math.min(10, cardOf(x).v[d] + (boostOf(x) === d ? 1 : 0) + modOf(x)));
+const valOf = (x, d) => Math.max(1, Math.min(MAXV, cardOf(x).v[d] + (boostOf(x) === d ? 1 : 0) + modOf(x)));
 const myInst = id => mk(id, save.boosts[id] != null ? save.boosts[id] : -1);
 const oppCost = o => o.levels.reduce((a, b) => a + b, 0);
 const packPrice = i => 50 * (i + 1);
@@ -705,8 +893,9 @@ const SKILLS = [
   { key: "shield", lv: 3, icon: "🛡️", name: "守りの印", desc: "次に置くカードは、直後の相手の番だけ奪われない" },
   { key: "peek", lv: 5, icon: "👁️", name: "見通し", desc: "この対戦のあいだ、相手の手札が見える（手札が見えない対戦で使える）" },
   { key: "purify", lv: 7, icon: "💠", name: "浄化", desc: "盤面の属性マスをすべて消す" },
+  { key: "eclipse", lv: 9, icon: "🌗", name: "月蝕", desc: "次に置く1枚だけ、昼と夜を逆にして勝負する（昼なら小さい数字が勝つ）" },
 ];
-const skillSlots = () => playerLv() >= 6 ? 2 : playerLv() >= 2 ? 1 : 0;
+const skillSlots = () => (playerLv() >= 6 ? 2 : playerLv() >= 2 ? 1 : 0) + (save.relic === "crown" ? 1 : 0);
 const winded = x => mk(cid(x), boostOf(x), Math.min(1, modOf(x) + 1));
 // スキル導入前のセーブデータには、覚えているスキルを自動でセットする
 if (!save.skills) save.skills = SKILLS.filter(s => playerLv() >= s.lv).slice(0, skillSlots()).map(s => s.key);
@@ -762,7 +951,7 @@ const SFX = {
 const rand = n => Math.floor(Math.random() * n);
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rand(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const fmt = n => n >= 10 ? "A" : String(n);
+const fmt = n => n >= 10 ? "ABCDEF"[Math.min(n, MAXV) - 10] : String(n);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const ruleText = r => { const on = Object.keys(RULE_NAMES).filter(k => r[k]).map(k => RULE_NAMES[k]); return on.length ? on.join(" / ") : "ベーシック"; };
 
@@ -770,8 +959,15 @@ const ruleText = r => { const on = Object.keys(RULE_NAMES).filter(k => r[k]).map
 function effValue(cell, dir) {
   const base = valOf(cell.card, dir);
   if (!rules.elemental || !cell.tile) return base;
-  const mod = cardOf(cell.card).el === cell.tile ? 1 : -1;
-  return Math.max(1, Math.min(10, base + mod));
+  const mod = cardOf(cell.card).el === cell.tile ? 1 : cell.noPen ? 0 : -1;   // 月の護符：マイナスを受けない
+  return Math.max(1, Math.min(MAXV, base + mod));
+}
+
+// 次の1手が「夜」かどうか（夜は小さい数字が勝つ）
+function isNight(s) {
+  if (rules.alwaysNight) return true;
+  if (!rules.dayNight) return false;
+  return Math.floor(s.board.filter(c => c.card != null).length / rules.dnPeriod) % 2 === 1;
 }
 
 function cloneState(s) {
@@ -782,9 +978,12 @@ function cloneState(s) {
 function applyMove(s, handIdx, pos, opts = {}) {
   const ns = cloneState(s);
   const me = s.turn, foe = me === "P" ? "C" : "P";
+  const night = isNight(s) !== !!opts.invert;          // 月蝕のスキルは昼夜を逆にする
+  const beats = (a, b) => night ? a < b : a > b;
   const cardId = ns.hands[me].splice(handIdx, 1)[0];
   ns.board[pos].card = cardId;
   ns.board[pos].owner = me;
+  if (opts.noPen) ns.board[pos].noPen = true;
   const events = [];
   const r0 = Math.floor(pos / 3), c0 = pos % 3;
   const neigh = DIRS.map(([dr, dc]) => {
@@ -835,29 +1034,33 @@ function applyMove(s, handIdx, pos, opts = {}) {
       targets.forEach(p => { if (flip(p, "plus")) comboQueue.push(p); });
     }
   }
-  // コンボ（セイム／プラスで奪ったカードから連鎖）
+  // コンボ：セイム／プラスで奪ったカード（「連鎖」ルールでは通常ルールで奪ったカードも）が、さらに隣を奪う
   let comboAnnounced = false;
-  while (comboQueue.length) {
-    const p = comboQueue.shift();
-    const r1 = Math.floor(p / 3), c1 = p % 3;
-    for (let d = 0; d < 4; d++) {
-      const r = r1 + DIRS[d][0], c = c1 + DIRS[d][1];
-      if (r < 0 || r > 2 || c < 0 || c > 2) continue;
-      const q = r * 3 + c;
-      if (ns.board[q].card == null || ns.board[q].owner !== foe || ns.board[q].shield) continue;
-      if (effValue(ns.board[p], d) > effValue(ns.board[q], OPP[d])) {
-        if (!comboAnnounced) { events.push({ type: "banner", text: "コンボ！" }); comboAnnounced = true; }
-        flip(q, "combo");
-        comboQueue.push(q);
+  const cascade = () => {
+    while (comboQueue.length) {
+      const p = comboQueue.shift();
+      const r1 = Math.floor(p / 3), c1 = p % 3;
+      for (let d = 0; d < 4; d++) {
+        const r = r1 + DIRS[d][0], c = c1 + DIRS[d][1];
+        if (r < 0 || r > 2 || c < 0 || c > 2) continue;
+        const q = r * 3 + c;
+        if (ns.board[q].card == null || ns.board[q].owner !== foe || ns.board[q].shield) continue;
+        if (beats(effValue(ns.board[p], d), effValue(ns.board[q], OPP[d]))) {
+          if (!comboAnnounced) { events.push({ type: "banner", text: rules.chain ? "連鎖！" : "コンボ！" }); comboAnnounced = true; }
+          flip(q, "combo");
+          comboQueue.push(q);
+        }
       }
     }
-  }
+  };
+  cascade();
   // 通常ルール
   for (let d = 0; d < 4; d++) {
     const q = neigh[d];
     if (q == null || q === -1 || ns.board[q].owner !== foe) continue;
-    if (effValue(ns.board[pos], d) > effValue(ns.board[q], OPP[d])) flip(q, "basic");
+    if (beats(effValue(ns.board[pos], d), effValue(ns.board[q], OPP[d])) && flip(q, "basic") && rules.chain) comboQueue.push(q);
   }
+  cascade();
   // 守りの印は「直後の相手の番」が終わると消える
   ns.board.forEach(c => { delete c.shield; });
   if (opts.shield) ns.board[pos].shield = true;
@@ -870,7 +1073,7 @@ function countScore(s) {
   s.board.forEach(c => { if (c.card != null) { if (c.owner === "P") P++; else C++; } });
   return { P, C };
 }
-const isOver = s => s.board.every(c => c.card != null);
+const isOver = s => s.board.every(c => c.card != null || c.sealed);
 
 // ===================== CPU（αβ探索） =====================
 function evaluate(s) { const sc = countScore(s); return sc.C - sc.P; }
@@ -880,7 +1083,7 @@ function legalMoves(s) {
   const seen = new Set();
   s.hands[s.turn].forEach((cid, i) => {
     if (seen.has(cid)) return; seen.add(cid);
-    s.board.forEach((c, p) => { if (c.card == null) moves.push([i, p]); });
+    s.board.forEach((c, p) => { if (c.card == null && !c.sealed) moves.push([i, p]); });
   });
   return moves;
 }
@@ -902,7 +1105,7 @@ function cpuChoose(s) {
   const moves = shuffle(legalMoves(s));
   if (difficulty === 1 && Math.random() < 0.35) return moves[0];
   let best = -Infinity, bestMove = moves[0];
-  const empty = s.board.filter(c => c.card == null).length;
+  const empty = s.board.filter(c => c.card == null && !c.sealed).length;
   const depth = difficulty === 3 ? (empty <= 6 ? empty : 3) : difficulty;
   for (const [i, p] of moves) {
     // 同点なら強いカードを温存する
@@ -955,6 +1158,7 @@ let lastPack = null;
 function showHome(t) {
   if (t) tab = t;
   G = null;
+  if (save.skills.length > skillSlots()) save.skills.length = skillSlots();
   $("gameView").classList.add("hidden");
   $("resultView").classList.add("hidden");
   $("home").classList.remove("hidden");
@@ -977,10 +1181,23 @@ function renderAdventure(body) {
   if (prob) body.appendChild(el("div", "warn", `⚠ ${prob}。「デッキ・強化」タブで組み直してください。`));
   if (mapSel < 0 || !regionUnlocked(mapSel)) REGIONS.forEach((r, i) => { if (regionUnlocked(i)) mapSel = i; });
   // 地方をつなぐ地図
+  const cont = REGIONS[mapSel].cont;
+  const ct = el("div", "tabs");
+  CONTINENTS.forEach((nm, c) => {
+    const first = REGIONS.findIndex(r => r.cont === c), ok = regionUnlocked(first);
+    const b = el("button", "small" + (c === cont ? " active" : ""), ok ? nm : "🔒 ？？？の大陸");
+    b.disabled = !ok;
+    b.title = ok ? nm : "天空の城のボスを倒すと渡れるようになります";
+    b.onclick = () => { mapSel = -1; REGIONS.forEach((r, i) => { if (r.cont === c && regionUnlocked(i)) mapSel = i; }); SFX.click(); showHome(); };
+    ct.appendChild(b);
+  });
+  ct.style.marginTop = "12px";
+  body.appendChild(ct);
   const map = el("div", "map");
   REGIONS.forEach((r, i) => {
+    if (r.cont !== cont) return;
     const open = regionUnlocked(i), done = beaten(r.opps.find(o => o.boss).id);
-    if (i) map.appendChild(el("div", "path" + (open ? " open" : "")));
+    if (i && REGIONS[i - 1].cont === cont) map.appendChild(el("div", "path" + (open ? " open" : "")));
     const n = el("button", "node" + (i === mapSel ? " sel" : "") + (open ? "" : " locked"),
       `<span class="nico">${open ? r.icon : "🔒"}</span><span class="nname">${r.name}</span>${done ? '<span class="nflag">👑</span>' : ""}`);
     n.disabled = !open;
@@ -1041,6 +1258,24 @@ function renderDeck(body) {
     list.appendChild(e);
   });
   body.appendChild(list);
+  // 遺物
+  if (save.relics.length || regionUnlocked(6)) {
+    body.appendChild(el("div", "", "<br><b>🏺 遺物</b>"));
+    body.appendChild(el("div", "muted", "宵闇の大陸のボスを倒すと手に入る装備です。身につけられるのは1つだけ。"));
+    const rl = el("div", "opps");
+    RELICS.forEach(x => {
+      const have = save.relics.includes(x.key), on = save.relic === x.key;
+      const box = el("div", "opp" + (on ? " boss" : ""));
+      box.appendChild(el("div", "who", `<span class="ico">${have ? x.icon : "❔"}</span>${have ? x.name : "？？？"}${on ? "　✅" : ""}`));
+      box.appendChild(el("div", "muted", have ? x.desc : `「${ALL_OPPS.find(o => o.id === x.boss).name}」を倒すと手に入る`));
+      const b = el("button", "small" + (on ? "" : " primary"), !have ? "🔒 未入手" : on ? "外す" : "身につける");
+      b.disabled = !have;
+      b.onclick = () => { save.relic = on ? null : x.key; persist(); showHome(); };
+      box.appendChild(b);
+      rl.appendChild(box);
+    });
+    body.appendChild(rl);
+  }
   // スキル
   body.appendChild(el("div", "", "<br><b>✨ スキル</b>"));
   body.appendChild(el("div", "muted", `冒険の対戦中に、それぞれ1回だけ使えます。持ち込めるのは ${skillSlots()} 個（プレイヤーLv2で1個、Lv6で2個）。`));
@@ -1067,7 +1302,7 @@ function renderDeck(body) {
     rowE.appendChild(cardEl(c.id, "P", { count: save.owned[c.id] }));
     ["上", "右", "下", "左"].forEach((nm, d) => {
       const b = el("button", "small", `${nm} ${fmt(c.v[d])}→${fmt(c.v[d] + 1)}`);
-      b.disabled = c.v[d] >= 10;
+      b.disabled = c.v[d] >= MAXV;
       b.onclick = () => {
         if (!confirm(`「${c.name}」を1枚使って、${nm}の辺を+1します。よろしいですか？`)) return;
         save.owned[c.id]--;
@@ -1121,7 +1356,7 @@ function renderDex(body) {
   body.appendChild(lvTabs(dexLv, lv => { dexLv = lv; showHome(); },
     lv => `Lv${lv} <small>${byLevel(lv).filter(c => save.owned[c.id]).length}/${byLevel(lv).length}</small>`));
   const base = 10 + (dexLv - 1) * 2;
-  body.appendChild(el("div", "muted", `<br>Lv${dexLv}：四辺の合計が ${dexLv === 10 ? "28以上" : base + "〜" + (base + 1)} のカード`));
+  body.appendChild(el("div", "muted", `<br>Lv${dexLv}：四辺の合計が ${dexLv === 15 ? "38以上" : base + "〜" + (base + 1)} のカード`));
   const list = el("div", "collection");
   byLevel(dexLv).forEach(c => list.appendChild(save.owned[c.id] ? cardEl(myInst(c.id), "P", { count: save.owned[c.id] }) : cardEl(c.id, "N", { unknown: true })));
   body.appendChild(list);
@@ -1142,7 +1377,8 @@ function renderFree(body) {
   head.style.marginTop = "10px";
   body.appendChild(head);
   const hints = { open: "相手の手札が見える", same: "2辺以上が同じ数字なら奪う", sameWall: "盤の端を10として扱う", plus: "2辺以上の合計が同じなら奪う",
-                  elemental: "属性マスで±1", random: "手札をランダムで配る", suddenDeath: "引き分けなら持ち札で再戦" };
+                  elemental: "属性マスで±1", random: "手札をランダムで配る", suddenDeath: "引き分けなら持ち札で再戦",
+                  dayNight: "2手ごとに昼夜が入れ替わり、夜は小さい数字が勝つ", seal: "1マスが封印されて置けない", chain: "奪ったカードがさらに隣を奪う" };
   const rbox = el("div", "rules");
   Object.keys(RULE_NAMES).forEach(k => {
     const l = el("label");
@@ -1160,12 +1396,15 @@ function renderFree(body) {
   body.appendChild(rbox);
   body.appendChild(el("details", "", `<summary>あそびかた</summary><ul>
     <li>自分と相手が5枚ずつ手札を持ち、交互に1枚ずつ 3×3 の盤面に置きます。</li>
-    <li>置いたカードの辺の数字が、隣にある相手カードの向かい合う辺の数字より大きければ、そのカードを奪って自分の色にします（A = 10）。</li>
+    <li>置いたカードの辺の数字が、隣にある相手カードの向かい合う辺の数字より大きければ、そのカードを奪って自分の色にします（A=10、B=11 … F=15）。</li>
     <li><b>セイム</b>：置いたカードの2辺以上が、隣のカードの向かい合う辺と同じ数字なら、その相手カードをまとめて奪います。</li>
     <li><b>プラス</b>：置いたカードと隣のカードの「向かい合う辺の合計」が2か所以上で同じなら、その相手カードを奪います。</li>
     <li><b>コンボ</b>：セイム／プラスで奪ったカードは、さらに通常ルールで隣の相手カードを奪います（連鎖します）。</li>
     <li><b>エレメンタル</b>：属性のついたマスに同じ属性のカードを置くと全辺+1、違う属性（または無属性）なら-1。</li>
-    <li>9マス埋まった時点で、盤面＋手札のうち自分の色のカードが多いほうの勝ちです。</li></ul>`));
+    <li><b>昼夜</b>：2手ごとに昼と夜が入れ替わります。夜のあいだは、通常ルールとコンボで「小さい数字」のほうが勝ちます。</li>
+    <li><b>封印</b>：盤面の1マスが封印され、カードを置けません（8マスで勝負します）。</li>
+    <li><b>連鎖</b>：通常ルールで奪ったカードも、さらに隣の相手カードを奪います。</li>
+    <li>置けるマスがすべて埋まった時点で、盤面＋手札のうち自分の色のカードが多いほうの勝ちです。</li></ul>`));
   if (!freeRules.random) {
     const row = el("div", "row between", `<span>手札を5枚選んでください（<b>${picked.length}</b>/5）</span>`);
     row.style.marginTop = "12px";
@@ -1243,7 +1482,7 @@ function pickCard(lv, els) {
   return from[rand(from.length)].id;
 }
 function randomHand() {
-  const base = 1 + rand(8);
+  const base = 1 + rand(13);
   return Array.from({ length: 5 }, () => pickCard(base + rand(3)));
 }
 
@@ -1264,13 +1503,16 @@ async function startAdventure(o) {
   if (o.boss && !save.seen[o.id]) { save.seen[o.id] = 1; persist(); await say([[o.icon, o.name, o.pre], ["📜", "特別ルール「" + o.twist.name + "」", o.twist.desc]]); }
   const tw = o.boss ? o.twist.key : "";
   Object.assign(rules, NO_RULES, r.rules, o.boss ? { suddenDeath: tw !== "bog" } : {});
+  if (tw === "eternal") rules.alwaysNight = true;
+  if (tw === "dawn") rules.dnPeriod = 1;
   difficulty = o.boss || o.region >= 4 ? 3 : o.region === 0 ? 1 : 2;
-  let hc = o.levels.map(lv => pickCard(lv, r.els));
+  let hc = o.levels.map(lv => pickCard(lv, r.els)), origC;
   const hp = save.deck.map(myInst);
   if (tw === "heat") hc = hc.map(id => CARDS[id].el === "fire" ? mk(id, -1, 1) : id);
   if (tw === "majesty") hc = hc.map(id => mk(id, -1, 1));
+  if (tw === "mirror") { origC = hc; hc = hp.map(x => mk(cid(x), boostOf(x), 1)); }   // 報酬はボス本来のカードから
   if (tw === "blizzard") { const k = rand(hp.length); hp[k] = mk(cid(hp[k]), boostOf(hp[k]), -1); }
-  startGame({ mode: "adv", opp: o, tw, title: `${r.icon} ${r.name}　vs ${o.name}${o.boss ? "　｜　特別ルール「" + o.twist.name + "」" : ""}` }, hp, hc, tw === "first" ? "C" : undefined);
+  startGame({ mode: "adv", opp: o, tw, origC, title: `${r.icon} ${r.name}　vs ${o.name}${o.boss ? "　｜　特別ルール「" + o.twist.name + "」" : ""}` }, hp, hc, tw === "first" ? "C" : save.relic === "compass" ? "P" : undefined);
 }
 
 function makeTiles() {
@@ -1287,6 +1529,7 @@ function makeTiles() {
 function startGame(info, handP, handC, first, round = 1) {
   G = { ...info, round, first: first || (Math.random() < 0.5 ? "P" : "C"), origC: info.origC || handC.slice() };
   G.state = { board: makeTiles().map(t => ({ card: null, owner: null, tile: t })), hands: { P: handP.slice(), C: handC.slice() }, turn: G.first };
+  if (rules.seal) shuffle([...Array(9).keys()]).slice(0, G.tw === "seal2" ? 2 : 1).forEach(p => { G.state.board[p].sealed = true; G.state.board[p].tile = null; });
   selectedHand = -1;
   busy = false;
   G.used = G.used || {};   // スキルは1対戦に1回（サドンデスでも回復しない）
@@ -1309,7 +1552,11 @@ function render(anim = {}) {
   board.innerHTML = "";
   G.state.board.forEach((cell, p) => {
     const div = el("div", "cell");
-    if (cell.card == null) {
+    if (cell.sealed) {
+      div.classList.add("sealed");
+      div.innerHTML = '<span class="tile">⛓️</span>';
+      div.title = "封印されたマス（置けません）";
+    } else if (cell.card == null) {
       if (cell.tile) div.innerHTML = `<span class="tile">${ELEMENTS[cell.tile]}</span>`;
       if (G.state.turn === "P" && selectedHand >= 0 && !busy) {
         div.classList.add("target");
@@ -1342,6 +1589,12 @@ function render(anim = {}) {
     hc.appendChild(e);
   });
   const sc = countScore(G.state);
+  // 昼夜の表示
+  const useDn = rules.dayNight || rules.alwaysNight || G.armed.eclipse, night = isNight(G.state) !== !!G.armed.eclipse;
+  $("dayNight").classList.toggle("hidden", !useDn || isOver(G.state));
+  $("dayNight").classList.toggle("night", night);
+  $("dayNight").textContent = night ? "🌙 夜：小さい数字が勝つ" : "☀️ 昼：大きい数字が勝つ";
+  board.classList.toggle("night", !!useDn && night && !isOver(G.state));
   renderSkills();
   const live = !isOver(G.state);
   $("barP").classList.toggle("active", live && G.state.turn === "P");
@@ -1367,7 +1620,7 @@ function renderSkills() {
 }
 function useSkill(k) {
   SFX.special();
-  if (k === "wind" || k === "shield") G.armed[k] = !G.armed[k];          // もう一度押すと取り消し
+  if (k === "wind" || k === "shield" || k === "eclipse") G.armed[k] = !G.armed[k];          // もう一度押すと取り消し
   else if (k === "peek") { G.reveal = true; G.used.peek = 1; banner("見通し！"); }
   else if (k === "purify") { G.state.board.forEach(c => { c.tile = null; }); G.used.purify = 1; banner("浄化！"); }
   render();
@@ -1459,11 +1712,12 @@ async function playerPlace(pos) {
   const game = G;
   busy = true;
   if (G.armed.wind) { G.state.hands.P[selectedHand] = winded(G.state.hands.P[selectedHand]); G.used.wind = 1; }
-  const shield = !!G.armed.shield;
+  const shield = !!G.armed.shield, invert = !!G.armed.eclipse;
   if (shield) G.used.shield = 1;
+  if (invert) G.used.eclipse = 1;
   G.armed = {};
   const prev = G.state;
-  const res = applyMove(prev, selectedHand, pos, { shield });
+  const res = applyMove(prev, selectedHand, pos, { shield, invert, noPen: G.mode === "adv" && save.relic === "amulet" });
   selectedHand = -1;
   await playEvents(prev, res, pos);
   if (G !== game) return;
@@ -1505,9 +1759,15 @@ async function endGame() {
     const o = G.opp, first = !beaten(o.id);
     save.wins[o.id] = (save.wins[o.id] || 0) + 1;
     const lines = [gain(oppCost(o), oppCost(o) * 3 * (first && o.boss ? 2 : 1))];
+    const relic = first && RELICS.find(x => x.boss === o.id);
+    if (relic) {
+      save.relics.push(relic.key);
+      if (!save.relic) save.relic = relic.key;
+      lines.push(`遺物「${relic.icon} ${relic.name}」を手に入れた！（${relic.desc}）`);
+    }
     persist();
     if (first && o.boss) {
-      await say([[o.icon, o.name, o.post]].concat(o.region === REGIONS.length - 1 ? ENDING : []));
+      await say([[o.icon, o.name, o.post]].concat(o.region === 5 ? MIDDLE : o.region === REGIONS.length - 1 ? ENDING : []));
       if (G !== game) return;
     }
     if (first) lines.push(`はじめて ${o.name} に勝った！ デッキコストの上限が ${deckCap()} に増えた。`);
@@ -1544,6 +1804,7 @@ async function endGame() {
 
 // 経験値とゴールドを加算して、結果画面に出す文を返す
 function gain(exp, gold) {
+  if (save.relic === "scale") { exp = Math.round(exp * 1.5); gold = Math.round(gold * 1.5); }
   const before = playerLv();
   save.exp += exp; save.gold += gold;
   let t = `経験値 +${exp}　／　💰 +${gold}`;
