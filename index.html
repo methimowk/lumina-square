@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ルミナ・スクエア — 3×3 カードバトルRPG</title>
+<style>
+  :root {
+    --cw: clamp(58px, min(18.5vw, 11.5vh), 124px);
+    --card-w: var(--cw);
+    --card-h: calc(var(--cw) * 1.28);
+  }
+  /* ---------- テイストA：羊皮紙と木の卓 ---------- */
+  body.theme-a {
+    --ink: #3b2716; --ink-soft: #6b5137; --on-page: #f3e3c0;
+    --panel: linear-gradient(180deg, #f7ead0, #e6d09e);
+    --panel-border: #6b4a22; --panel-radius: 10px;
+    --panel-shadow: 0 8px 22px rgba(0,0,0,.6), inset 0 0 0 3px #fbf3dd, inset 0 0 0 5px #b8935a;
+    --inset: rgba(120, 84, 40, .13); --inset-border: #b8935a;
+    --btn: linear-gradient(180deg, #7a5230, #55361c); --btn-ink: #fbe9c0; --btn-border: #3b2412;
+    --btn-primary: linear-gradient(180deg, #d4a43a, #9a6c12); --btn-primary-ink: #2a1806;
+    --active: linear-gradient(180deg, #a13a26, #6e2012);
+    --title: #f4d58a; --title-shadow: 0 2px 0 #3b2412, 0 0 14px rgba(244, 213, 138, .35);
+    --serif: "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", serif;
+    --p1: #4a72b0; --p2: #1c2f57; --c1: #b5443a; --c2: #5e1612;
+    --card-shadow: 0 3px 7px rgba(0,0,0,.55), inset 0 0 0 2px #e9c877, inset 0 0 0 4px rgba(50, 28, 8, .55);
+    --board-bg: linear-gradient(145deg, #6a4424, #3a2412); --board-border: 4px solid #b8935a;
+    --board-shadow: inset 0 0 20px rgba(0,0,0,.65), 0 8px 20px rgba(0,0,0,.55); --board-radius: 12px;
+    --cell-bg: radial-gradient(circle at 50% 40%, #3f7a4d, #25492f); --cell-border: 1px solid rgba(233, 200, 119, .45);
+    --hl: #f2b632; --warn: #a11d1d; --note: #8a4b00; --good: #2f6b2f; --spark: #f6d776;
+    --bar: linear-gradient(180deg, rgba(74, 47, 24, .9), rgba(42, 26, 14, .9)); --bar-border: #b8935a;
+    --banner-color: #fbe9c0; --banner-shadow: 0 3px 0 #6e2012, 0 0 20px #f2b632, 0 0 4px #000;
+    background:
+      repeating-linear-gradient(91deg, rgba(0,0,0,.20) 0 2px, transparent 2px 46px),
+      repeating-linear-gradient(89deg, rgba(255, 220, 160, .05) 0 3px, transparent 3px 71px),
+      linear-gradient(180deg, #55371c, #2a1a0e) fixed;
+    background-color: #2a1a0e;
+  }
+  body.theme-a h1, body.theme-a h2, body.theme-a h3, body.theme-a .who, body.theme-a .spk, body.theme-a .banner, body.theme-a .nname { font-family: var(--serif); }
+  /* ---------- テイストB：星空とクリスタル ---------- */
+  body.theme-b {
+    --ink: #e8f0ff; --ink-soft: #a9b8de; --on-page: #e8f0ff;
+    --panel: linear-gradient(160deg, rgba(125, 150, 255, .16), rgba(40, 60, 150, .12));
+    --panel-border: rgba(125, 211, 252, .45); --panel-radius: 20px;
+    --panel-shadow: 0 0 28px rgba(99, 102, 241, .38), inset 0 0 0 1px rgba(255,255,255,.12);
+    --inset: rgba(255,255,255,.05); --inset-border: rgba(125, 211, 252, .35);
+    --btn: rgba(255,255,255,.08); --btn-ink: #e8f0ff; --btn-border: rgba(165, 180, 252, .55);
+    --btn-primary: linear-gradient(135deg, #22d3ee, #818cf8); --btn-primary-ink: #06122b;
+    --active: linear-gradient(135deg, #6366f1, #a855f7);
+    --title: #c7f5ff; --title-shadow: 0 0 12px #22d3ee, 0 0 30px #6366f1;
+    --p1: #2dd4bf; --p2: #0e7490; --c1: #fbbf24; --c2: #b45309;
+    --card-shadow: 0 0 12px 1px var(--g), inset 0 0 0 2px rgba(255,255,255,.6);
+    --board-bg: linear-gradient(160deg, rgba(99, 102, 241, .18), rgba(34, 211, 238, .08)); --board-border: 1px solid rgba(125, 211, 252, .6);
+    --board-shadow: 0 0 34px rgba(99, 102, 241, .5), inset 0 0 24px rgba(34, 211, 238, .12); --board-radius: 20px;
+    --cell-bg: rgba(255,255,255,.045); --cell-border: 1px solid rgba(165, 180, 252, .38);
+    --hl: #fde047; --warn: #fca5a5; --note: #fde68a; --good: #86efac; --spark: #a5f3fc;
+    --bar: rgba(255,255,255,.06); --bar-border: rgba(125, 211, 252, .4);
+    --banner-color: #fff; --banner-shadow: 0 0 14px #22d3ee, 0 0 36px #a855f7, 0 0 4px #000;
+    background:
+      radial-gradient(1.6px 1.6px at 30px 40px, #fff, transparent 60%) 0 0/220px 220px,
+      radial-gradient(1.1px 1.1px at 150px 90px, #bfe9ff, transparent 60%) 0 0/260px 260px,
+      radial-gradient(1.1px 1.1px at 80px 170px, #e9d5ff, transparent 60%) 0 0/180px 180px,
+      radial-gradient(1.4px 1.4px at 200px 20px, #fff, transparent 60%) 0 0/340px 340px,
+      radial-gradient(ellipse at 50% 0%, #33207a 0%, #0b1033 55%, #050816 100%) fixed;
+    background-color: #050816;
+  }
+  body.theme-b .panel, body.theme-b .dialog, body.theme-b .pbar { -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+  body.theme-b .cell.target { box-shadow: 0 0 14px rgba(253, 224, 71, .55), inset 0 0 12px rgba(253, 224, 71, .25); }
+  body.theme-b .node.sel { box-shadow: 0 0 22px #22d3ee, inset 0 0 12px rgba(255,255,255,.3); }
+
+  /* ---------- 共通 ---------- */
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; color: var(--on-page); font-size: 17px;
+    font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  h1 { margin: 12px 0 2px; font-size: clamp(22px, 4.5vw, 34px); letter-spacing: .18em; color: var(--title); text-shadow: var(--title-shadow); }
+  .sub { opacity: .8; font-size: 15px; margin-bottom: 8px; text-align: center; }
+  .tools { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 6px; }
+  body.ingame .sub, body.ingame .tools { display: none; }
+  body.ingame h1 { font-size: 18px; margin: 6px 0 0; }
+  button {
+    font: inherit; color: var(--btn-ink); background: var(--btn); border: 1px solid var(--btn-border);
+    padding: 8px 16px; border-radius: 8px; cursor: pointer; transition: filter .12s, transform .08s;
+  }
+  button:hover:not(:disabled) { filter: brightness(1.2); }
+  button:active:not(:disabled) { transform: translateY(1px); }
+  button.primary { background: var(--btn-primary); color: var(--btn-primary-ink); font-weight: bold; }
+  button.small { padding: 4px 10px; font-size: 15px; }
+  button:disabled { opacity: .45; cursor: default; }
+  .panel { background: var(--panel); color: var(--ink); border: 1px solid var(--panel-border); border-radius: var(--panel-radius);
+           box-shadow: var(--panel-shadow); padding: 18px; margin: 8px; max-width: 980px; width: calc(100% - 16px); }
+  .hidden { display: none !important; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .between { justify-content: space-between; }
+  .muted { color: var(--ink-soft); font-size: 15px; }
+  .warn { color: var(--warn); font-size: 16px; font-weight: bold; }
+  select { font: inherit; background: var(--inset); color: var(--ink); border: 1px solid var(--inset-border); border-radius: 6px; padding: 6px; }
+  select option { color: #111; }
+
+  /* ---- tabs ---- */
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-bottom: 4px; }
+  .tabs button.active, .lvtabs button.active { background: var(--active); color: #fff; }
+  .lvtabs { display: flex; gap: 4px; margin-top: 10px; flex-wrap: wrap; }
+  .lvtabs button { padding: 4px 9px; font-size: 15px; }
+  .collection { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; padding: 4px; }
+  #summary { color: var(--ink-soft); opacity: 1; }
+
+  /* ---- map ---- */
+  .map { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; margin: 16px 0 6px; row-gap: 12px; }
+  .path { width: clamp(10px, 3vw, 34px); height: 0; border-top: 4px dotted var(--inset-border); margin-top: 30px; opacity: .5; }
+  .path.open { opacity: 1; border-top-color: var(--hl); }
+  .node { background: none; border: none; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; width: 104px; color: var(--ink); position: relative; }
+  .node .nico { width: 62px; height: 62px; border-radius: 50%; display: grid; place-items: center; font-size: 30px;
+                background: var(--inset); border: 3px solid var(--inset-border); transition: transform .15s; }
+  .node:hover:not(:disabled) .nico { transform: scale(1.1); }
+  .node.sel .nico { border-color: var(--hl); box-shadow: 0 0 0 4px rgba(242, 182, 50, .35); transform: scale(1.12); }
+  .node .nname { font-size: 14px; font-weight: bold; line-height: 1.3; }
+  .node .nflag { position: absolute; top: -10px; right: 8px; font-size: 20px; }
+  .node.locked { opacity: .5; }
+
+  /* ---- adventure ---- */
+  .region { border: 1px solid var(--inset-border); border-radius: 12px; padding: 12px; margin-top: 12px; background: var(--inset); }
+  .region h3 { margin: 0 0 2px; font-size: 20px; }
+  .opps { display: grid; grid-template-columns: repeat(auto-fill, minmax(225px, 1fr)); gap: 8px; margin-top: 10px; }
+  .opp { border: 1px solid var(--inset-border); border-radius: 10px; padding: 10px; background: var(--inset); display: flex; flex-direction: column; gap: 6px; }
+  .opp.boss { border: 2px solid var(--hl); }
+  .opp .who { font-weight: bold; }
+  .opp .ico { font-size: 22px; margin-right: 6px; }
+  .twist { color: var(--note); font-size: 15px; }
+  .enh { display: flex; gap: 10px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
+
+  /* ---- rules (free) ---- */
+  .rules { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 8px 0 14px; }
+  .rules label { display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 16px; }
+  .rules small { color: var(--ink-soft); }
+  details { font-size: 16px; line-height: 1.7; margin-top: 10px; }
+  details summary { cursor: pointer; font-weight: bold; }
+
+  /* ---- card ---- */
+  .card {
+    --g: var(--p1);
+    width: var(--card-w); height: var(--card-h); border-radius: 10px; position: relative; flex: none; color: #fff;
+    background: linear-gradient(160deg, var(--p1), var(--p2)); box-shadow: var(--card-shadow);
+    user-select: none; transition: transform .15s, box-shadow .15s;
+  }
+  .card.cpu { --g: var(--c1); background: linear-gradient(160deg, var(--c1), var(--c2)); }
+  .card.neutral { --g: #64748b; background: linear-gradient(160deg, #475569, #1e293b); }
+  .card::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+                  background: linear-gradient(135deg, rgba(255,255,255,.28) 0%, transparent 38%, transparent 70%, rgba(0,0,0,.22) 100%); }
+  .card .n { position: absolute; font-weight: 900; font-size: calc(var(--card-w) * .235); text-shadow: 0 0 3px #000, 0 0 3px #000, 0 1px 0 #000; line-height: 1; z-index: 1; }
+  .card .n.t { top: 4%; left: 50%; transform: translateX(-50%); }
+  .card .n.b { bottom: 4%; left: 50%; transform: translateX(-50%); }
+  .card .n.l { left: 6%; top: 50%; transform: translateY(-50%); }
+  .card .n.r { right: 6%; top: 50%; transform: translateY(-50%); }
+  .card .n.boost { color: #fde047; }
+  .card .n.up { color: #86efac; } .card .n.down { color: #fca5a5; }
+  .card .art { position: absolute; top: 23%; left: 0; right: 0; text-align: center; font-size: calc(var(--card-w) * .36); filter: drop-shadow(0 2px 2px rgba(0,0,0,.5)); }
+  .card .nm { position: absolute; top: 62%; left: 0; right: 0; text-align: center; font-size: calc(var(--card-w) * .13);
+              white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 5%; text-shadow: 0 0 2px #000, 0 0 2px #000; }
+  .card .el { position: absolute; top: 3%; right: 4%; font-size: calc(var(--card-w) * .17); }
+  .card .lv { position: absolute; top: 4%; left: 6%; font-size: calc(var(--card-w) * .135); opacity: .9; font-weight: bold; text-shadow: 0 0 2px #000; }
+  .card .cnt { position: absolute; bottom: 3%; right: 5%; font-size: calc(var(--card-w) * .145); background: rgba(0,0,0,.6); border-radius: 6px; padding: 0 4px; z-index: 2; }
+  .card .new { position: absolute; bottom: 3%; left: 5%; font-size: calc(var(--card-w) * .11); background: #e11d48; border-radius: 6px; padding: 0 4px; font-weight: bold; z-index: 2; }
+  .card.back { background: repeating-linear-gradient(45deg, var(--c2) 0 8px, var(--c1) 8px 16px); }
+  .card.back::after { content: "◇"; position: absolute; inset: 0; display: grid; place-items: center; font-size: calc(var(--card-w)*.45); color: rgba(255,255,255,.75); }
+  .card.unknown .art { opacity: .35; filter: grayscale(1) brightness(.4); }
+  .card.dim { opacity: .4; }
+  .card.selectable { cursor: pointer; }
+  .card.selectable:hover { transform: translateY(-5px); }
+  .card.selected { transform: translateY(-12px) scale(1.06); box-shadow: 0 0 0 3px var(--hl), 0 10px 18px rgba(0,0,0,.6); z-index: 5; }
+  .card.picked { box-shadow: 0 0 0 3px var(--hl); }
+  .card.flip { animation: flip .55s ease-in-out; }
+  @keyframes flip { 0% { transform: scaleX(1) scale(1); filter: brightness(1); } 50% { transform: scaleX(0) scale(1.15); filter: brightness(2.2); } 100% { transform: scaleX(1) scale(1); filter: brightness(1); } }
+  .card.placed { animation: drop .3s cubic-bezier(.3, 1.6, .6, 1); }
+  @keyframes drop { from { transform: scale(1.5) translateY(-18px); opacity: .2; } to { transform: scale(1); opacity: 1; } }
+  .slot { width: var(--card-w); height: var(--card-h); border-radius: 10px; border: 2px dashed var(--inset-border); display: grid; place-items: center; color: var(--ink-soft); flex: none; }
+
+  /* ---- game ---- */
+  #gameView { width: 100%; max-width: 640px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0 8px 12px; }
+  .ruleline { font-size: 14px; opacity: .85; text-align: center; }
+  .pbar { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 14px; min-height: 44px;
+          background: var(--bar); border: 1px solid var(--bar-border); border-radius: 12px; transition: box-shadow .25s, border-color .25s; }
+  .pbar.active { border-color: var(--hl); box-shadow: 0 0 0 2px var(--hl), 0 0 18px rgba(242, 182, 50, .5); }
+  .pbar .who { font-weight: bold; font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pbar .who .pi { font-size: 24px; margin-right: 6px; vertical-align: middle; }
+  .pbar .turn { font-size: 14px; color: var(--hl); margin-left: 8px; visibility: hidden; }
+  .pbar.active .turn { visibility: visible; animation: blink 1s infinite; }
+  @keyframes blink { 50% { opacity: .35; } }
+  .score { font-size: clamp(26px, 6vw, 40px); font-weight: 900; line-height: 1; text-shadow: 0 2px 0 rgba(0,0,0,.5); }
+  .score.p { color: var(--p1); } .score.c { color: var(--c1); }
+  body.theme-a .score.p { color: #9cc0f5; } body.theme-a .score.c { color: #f08a7d; }
+  .hand { display: flex; justify-content: center; gap: clamp(2px, 1vw, 8px); min-height: var(--card-h); }
+  .hand.c { --card-w: calc(var(--cw) * .5); --card-h: calc(var(--cw) * .64); min-height: calc(var(--cw) * .64); gap: 3px; flex: none; }
+  .hand.c .card { border-radius: 6px; }
+  .hand.c .card.selected { transform: translateY(6px) scale(1.15); }
+  .hand.p { margin-top: 4px; }
+  .board { display: grid; grid-template-columns: repeat(3, var(--card-w)); grid-template-rows: repeat(3, var(--card-h));
+           gap: 6px; padding: 12px; background: var(--board-bg); border: var(--board-border); border-radius: var(--board-radius); box-shadow: var(--board-shadow); }
+  .cell { border-radius: 10px; background: var(--cell-bg); border: var(--cell-border); position: relative; display: grid; place-items: center; }
+  .cell.target { cursor: pointer; border: 2px solid var(--hl); animation: pulse 1.2s infinite; }
+  @keyframes pulse { 50% { filter: brightness(1.35); } }
+  .cell .tile { font-size: calc(var(--card-w) * .38); opacity: .7; }
+  .cell .card { position: absolute; inset: 0; }
+  .status { min-height: 1.5em; font-size: 17px; text-align: center; }
+  .banner { position: fixed; top: 42%; left: 50%; transform: translate(-50%, -50%); font-size: clamp(34px, 9vw, 72px); font-weight: 900; white-space: nowrap;
+            letter-spacing: .1em; pointer-events: none; color: var(--banner-color); text-shadow: var(--banner-shadow); animation: pop .95s ease-out forwards; z-index: 50; }
+  @keyframes pop { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.3) rotate(-6deg); } 22% { opacity: 1; transform: translate(-50%, -50%) scale(1.2) rotate(0); }
+                   75% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -70%) scale(1.05); } }
+  .spark { position: fixed; width: 8px; height: 8px; border-radius: 50%; background: var(--spark); box-shadow: 0 0 8px var(--spark); pointer-events: none; z-index: 40;
+           animation: spark .7s ease-out forwards; }
+  @keyframes spark { from { transform: translate(0, 0) scale(1); opacity: 1; } to { transform: translate(var(--dx), var(--dy)) scale(0); opacity: 0; } }
+
+  /* ---- result ---- */
+  .result { text-align: center; }
+  .result h2 { font-size: clamp(40px, 9vw, 64px); margin: 6px 0; letter-spacing: .1em; animation: rise .6s cubic-bezier(.3, 1.6, .6, 1); text-shadow: 0 3px 0 rgba(0,0,0,.25); }
+  @keyframes rise { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .result .collection { justify-content: center; }
+  .notes { margin: 10px 0; line-height: 1.8; color: var(--note); font-weight: bold; }
+
+  /* ---- dialog（画面下のメッセージ窓） ---- */
+  .overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, .55); display: grid; place-items: end center; z-index: 100; padding: 12px 12px 5vh; }
+  .dialog { background: var(--panel); color: var(--ink); border: 1px solid var(--panel-border); border-radius: var(--panel-radius); box-shadow: var(--panel-shadow);
+            padding: 16px; max-width: 720px; width: 100%; display: flex; gap: 14px; align-items: flex-start; animation: slideup .25s ease-out; }
+  @keyframes slideup { from { transform: translateY(30px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .portrait { flex: none; width: 76px; height: 76px; border-radius: 14px; display: grid; place-items: center; font-size: 44px; background: var(--inset); border: 2px solid var(--inset-border); }
+  .dbody { flex: 1; min-width: 0; }
+  .dialog .spk { font-weight: bold; font-size: 19px; margin-bottom: 6px; color: var(--note); }
+  .dialog .txt { line-height: 1.9; min-height: 5.7em; white-space: pre-line; }
+  .dialog .row { justify-content: flex-end; margin-top: 6px; }
+  @media (max-width: 520px) { .portrait { width: 54px; height: 54px; font-size: 30px; } .panel { padding: 12px; } .node { width: 84px; } body { font-size: 16px; } }
+</style>
+</head>
+<body class="theme-b">
+<h1>ルミナ・スクエア</h1>
+<div class="sub">カードを集めて旅する 3×3 カードバトルRPG</div>
+<div class="tools">
+  <button id="themeBtn" class="small" title="押すと見た目を切り替えます"></button>
+  <button id="soundBtn" class="small"></button>
+</div>
+
+<!-- ===== Home ===== -->
+<section id="home" class="panel">
+  <div class="tabs" id="tabs"></div>
+  <div class="sub" id="summary" style="margin: 8px 0 0;"></div>
+  <div id="tabBody"></div>
+</section>
+
+<!-- ===== Game ===== -->
+<section id="gameView" class="hidden">
+  <div class="ruleline" id="ruleLine"></div>
+  <div class="pbar c" id="barC">
+    <span class="who"><span class="pi" id="oppIcon"></span><span id="oppName"></span><span class="turn">▼ 相手の番</span></span>
+    <div class="hand c" id="handC"></div>
+    <span class="score c" id="scoreC">5</span>
+  </div>
+  <div class="board" id="board"></div>
+  <div class="status" id="status"></div>
+  <div class="pbar p" id="barP">
+    <span class="who"><span class="pi">🧑</span>あなた<span class="turn">▲ あなたの番</span></span>
+    <span class="score p" id="scoreP">5</span>
+  </div>
+  <div class="hand p" id="handP"></div>
+  <button id="quitBtn" class="small">対戦をやめる</button>
+</section>
+
+<!-- ===== Result ===== -->
+<section id="resultView" class="panel result hidden">
+  <h2 id="resultTitle"></h2>
+  <div id="resultText"></div>
+  <div class="notes" id="resultNotes"></div>
+  <div id="rewardArea"></div>
+  <div class="row" id="resultBtns" style="justify-content:center; margin-top: 12px;">
+    <button id="againBtn" class="primary">もう一度対戦</button>
+    <button id="backBtn">もどる</button>
+  </div>
+</section>
+
+<!-- ===== Dialog ===== -->
+<div id="dialog" class="overlay hidden">
+  <div class="dialog">
+    <div class="portrait" id="dlgIcon"></div>
+    <div class="dbody">
+      <div class="spk" id="dlgName"></div>
+      <div class="txt" id="dlgText"></div>
+      <div class="row"><button id="dlgNext" class="primary">つづける ▶</button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===================== カードデータ（すべてオリジナル） =====================
+// [名前, 絵, 上, 右, 下, 左, 属性]
+const ELEMENTS = { fire: "🔥", ice: "❄️", thunder: "⚡", earth: "🌿", water: "💧", wind: "🌪️", poison: "☠️", holy: "✨" };
+const RAW = [
+  ["キノコ兵", "🍄", 3, 3, 1, 3, "earth"],
+  ["影コウモリ", "🦇", 4, 3, 2, 2, null],
+  ["ひのこトカゲ", "🦎", 2, 2, 4, 3, "fire"],
+  ["つむじスズメ", "🐦", 2, 2, 4, 3, "wind"],
+  ["ぷるぷる", "🫧", 2, 1, 3, 4, null],
+  ["ねむりフクロウ", "🦉", 3, 3, 1, 4, "wind"],
+  ["あわガニ", "🦀", 1, 6, 2, 1, "water"],
+  ["ころころ岩", "🪨", 3, 3, 3, 1, "earth"],
+  ["みずたまカエル", "🐸", 3, 3, 3, 2, "water"],
+  ["かぜタンポポ", "🌼", 1, 4, 2, 3, "wind"],
+  ["こおりハリネズミ", "🦔", 4, 2, 4, 2, "ice"],
+  ["ふわふわクラゲ", "🪼", 2, 4, 4, 3, "water"],
+  ["ツノウサギ", "🐇", 1, 4, 4, 3, null],
+  ["ちびゴブリン", "👺", 4, 4, 4, 1, null],
+  ["いたずらネズミ", "🐀", 2, 1, 7, 2, null],
+  ["ほたるバチ", "🐝", 4, 2, 2, 4, "thunder"],
+  ["どろんこイノシシ", "🐗", 2, 5, 4, 2, "earth"],
+  ["どくミミズ", "🪱", 4, 2, 2, 5, "poison"],
+  ["どくグモ", "🕷️", 4, 3, 3, 2, "poison"],
+  ["ひだまりネコ", "🐈", 4, 3, 2, 4, "holy"],
+  ["いなずまネズミ", "🐭", 4, 5, 3, 2, "thunder"],
+  ["はぐれオオカミ", "🐺", 2, 4, 4, 4, null],
+  ["サボテン戦士", "🌵", 3, 2, 2, 7, "earth"],
+  ["雪ぼうず", "⛄", 2, 3, 5, 5, "ice"],
+  ["カボチャ灯", "🎃", 5, 4, 3, 3, "fire"],
+  ["深海ウナギ", "🐍", 4, 3, 4, 4, "water"],
+  ["さそりの番人", "🦂", 2, 5, 4, 4, "poison"],
+  ["見習い魔導士", "🧙", 5, 5, 2, 3, null],
+  ["光る妖精", "🧚", 4, 1, 5, 4, "holy"],
+  ["ほのおギツネ", "🦊", 3, 4, 2, 5, "fire"],
+  ["つららコウモリ", "🧟", 3, 6, 5, 3, "ice"],
+  ["かみなりカブト", "🪲", 5, 4, 2, 5, "thunder"],
+  ["はばたきコンドル", "🪶", 8, 3, 3, 2, "wind"],
+  ["沼のマンドラ", "🌱", 2, 5, 6, 3, "poison"],
+  ["風見ガラス", "🐦‍⬛", 5, 2, 5, 5, "wind"],
+  ["岩はだサイ", "🦏", 5, 3, 3, 6, "earth"],
+  ["貝がら戦士", "🐚", 6, 3, 5, 2, "water"],
+  ["見習い僧侶", "📿", 5, 4, 3, 5, "holy"],
+  ["さまよう鎧", "🪖", 4, 3, 5, 4, null],
+  ["盗賊ネコ", "🐱", 3, 5, 5, 4, null],
+  ["氷牙のヒョウ", "🐆", 3, 8, 4, 3, "ice"],
+  ["溶岩ゴーレム", "🗿", 7, 6, 3, 3, "fire"],
+  ["夜の魔女", "🧛", 3, 3, 6, 6, "poison"],
+  ["白き司祭", "🕊️", 3, 3, 7, 6, "holy"],
+  ["森のクマ", "🐻", 5, 5, 5, 4, "earth"],
+  ["雷鳴ヤギ", "🐐", 6, 5, 2, 6, "thunder"],
+  ["潮騒の人魚", "🧜", 4, 4, 6, 5, "water"],
+  ["鉄の騎士", "🛡️", 6, 5, 5, 2, null],
+  ["天馬", "🐎", 3, 6, 3, 6, "wind"],
+  ["からくり人形", "🤖", 5, 5, 3, 5, null],
+  ["火山のドワーフ", "⛏️", 7, 3, 3, 8, "fire"],
+  ["吹雪の精", "🌨️", 2, 6, 6, 6, "ice"],
+  ["雷の剣闘士", "🤺", 7, 6, 6, 2, "thunder"],
+  ["岩窟のトロル", "👹", 4, 6, 6, 5, "earth"],
+  ["空の海賊", "🏴‍☠️", 7, 4, 3, 6, "wind"],
+  ["毒霧の錬金術師", "⚗️", 6, 3, 7, 4, "poison"],
+  ["聖なる一角獣", "🦄", 6, 5, 4, 6, "holy"],
+  ["影の忍び", "🥷", 3, 8, 7, 3, null],
+  ["旅の吟遊詩人", "🪕", 6, 5, 5, 4, null],
+  ["深海の騎士", "🔱", 4, 3, 9, 4, "water"],
+  ["炎角の大鹿", "🦌", 6, 2, 7, 7, "fire"],
+  ["凍てつく巨人", "🧊", 6, 5, 6, 6, "ice"],
+  ["雷雲のワシ", "🦅", 8, 7, 4, 4, "thunder"],
+  ["大地の亀", "🐢", 7, 8, 4, 3, "earth"],
+  ["渦潮のクラーケン", "🐙", 7, 6, 5, 5, "water"],
+  ["嵐を呼ぶ鷹匠", "🏹", 5, 4, 4, 9, "wind"],
+  ["毒沼の大蛇", "🐊", 4, 7, 3, 8, "poison"],
+  ["双剣の剣士", "⚔️", 2, 7, 7, 7, null],
+  ["星読みの賢者", "🔭", 4, 4, 8, 7, null],
+  ["黄金の聖騎士", "⚜️", 4, 6, 6, 6, "holy"],
+  ["業火の魔人", "👿", 10, 5, 5, 4, "fire"],
+  ["氷晶の飛竜", "🐲", 4, 7, 9, 4, "ice"],
+  ["雷光の戦車", "🛞", 8, 5, 7, 4, "thunder"],
+  ["山嶺の巨像", "⛰️", 7, 7, 2, 8, "earth"],
+  ["古代の海竜", "🦕", 7, 6, 5, 7, "water"],
+  ["風の精霊王", "🍃", 7, 3, 8, 7, "wind"],
+  ["呪術の大魔女", "🔮", 8, 4, 4, 9, "poison"],
+  ["天使長", "😇", 6, 5, 7, 6, "holy"],
+  ["歯車の巨兵", "⚙️", 4, 9, 8, 4, null],
+  ["流浪の侍", "🗡️", 5, 7, 7, 6, null],
+  ["雷神の太鼓", "🥁", 6, 6, 8, 7, "thunder"],
+  ["大海の主", "🐋", 5, 5, 9, 8, "water"],
+  ["天空の不死鳥", "🦚", 8, 8, 3, 8, "wind"],
+  ["冥府の王", "💀", 9, 8, 5, 5, "poison"],
+  ["時の魔術師", "⏳", 7, 7, 7, 6, null],
+  ["天翔ける風神", "🌀", 5, 10, 6, 5, "wind"],
+  ["白銀の牙王", "🦣", 7, 7, 5, 7, "ice"],
+  ["世界樹の守人", "🌳", 5, 4, 8, 9, "earth"],
+  ["暁の女神", "👼", 4, 9, 5, 8, "holy"],
+  ["百獣の覇者", "🦁", 8, 8, 7, 3, null],
+  ["灼熱の太陽王", "☀️", 9, 9, 8, 3, "fire"],
+  ["永久凍土の女王", "👑", 9, 5, 5, 10, "ice"],
+  ["天雷の巨竜", "🌩️", 5, 10, 9, 5, "thunder"],
+  ["大地の母神", "🌍", 6, 6, 10, 6, "earth"],
+  ["深淵の海神", "🌊", 9, 4, 10, 5, "water"],
+  ["疫病の魔王", "🦠", 6, 8, 8, 7, "poison"],
+  ["光輝の聖竜", "🌟", 3, 9, 8, 8, "holy"],
+  ["月影の暗殺者", "🌙", 10, 5, 4, 9, null],
+  ["始まりの錬金王", "💎", 8, 7, 7, 6, null],
+  ["紅蓮の竜", "🐉", 8, 7, 6, 8, "fire"],
+];
+// レベルは四辺の合計値で決まる： 10〜11=Lv1, 12〜13=Lv2, … 26〜27=Lv9, 28以上=Lv10
+const levelOf = sum => Math.min(10, Math.max(1, Math.floor((sum - 10) / 2) + 1));
+const CARDS = RAW.map(([name, art, t, r, b, l, el], id) => ({ id, name, art, v: [t, r, b, l], el, sum: t + r + b + l, lv: levelOf(t + r + b + l) }));
+const LEVELS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+const byLevel = lv => CARDS.filter(c => c.lv === lv);
+// 方向: 0=上 1=右 2=下 3=左
+const DIRS = [[-1, 0], [0, 1], [1, 0], [0, -1]];
+const OPP = [2, 3, 0, 1];
+const RULE_NAMES = { open: "オープン", same: "セイム", sameWall: "セイムウォール", plus: "プラス", elemental: "エレメンタル", random: "ランダム", suddenDeath: "サドンデス" };
+const NO_RULES = { open: false, same: false, sameWall: false, plus: false, elemental: false, random: false, suddenDeath: false };
+
+// ===================== 冒険データ =====================
+const REGIONS = [
+  { name: "はじまりの草原", icon: "🌿", els: ["earth", "wind"], rules: { open: true },
+    desc: "まずは基本ルールだけ。数字の大きい辺で相手のカードを奪おう。",
+    opps: [
+      { id: "r1a", name: "牧童のリオ", icon: "🧑‍🌾", levels: [1, 1, 1, 2, 2] },
+      { id: "r1b", name: "花売りのミナ", icon: "💐", levels: [1, 1, 2, 2, 2] },
+      { id: "r1c", name: "見張りのガント", icon: "🪓", levels: [1, 2, 2, 2, 3] },
+      { id: "r1z", name: "草原の長老バルド", icon: "🧓", levels: [2, 2, 2, 3, 3], boss: true },
+    ] },
+  { name: "さざなみの港町", icon: "💧", els: ["water"], rules: { open: true, elemental: true },
+    desc: "属性マスが登場。同じ属性のカードを置くと全辺+1、違うと-1。",
+    opps: [
+      { id: "r2a", name: "漁師のトト", icon: "🎣", levels: [2, 2, 3, 3, 3] },
+      { id: "r2b", name: "船大工のジーナ", icon: "🔨", levels: [2, 3, 3, 3, 4] },
+      { id: "r2c", name: "航海士ルカ", icon: "🧭", levels: [3, 3, 3, 4, 4] },
+      { id: "r2z", name: "港の女主人マレア", icon: "⚓", levels: [3, 3, 4, 4, 5], boss: true },
+    ] },
+  { name: "くれないの火山", icon: "🔥", els: ["fire"], rules: { open: true, same: true },
+    desc: "セイムが登場。2辺以上が同じ数字ならまとめて奪える。",
+    opps: [
+      { id: "r3a", name: "鍛冶見習いのドン", icon: "⚒️", levels: [3, 4, 4, 4, 5] },
+      { id: "r3b", name: "炎の踊り子サラ", icon: "💃", levels: [4, 4, 4, 5, 5] },
+      { id: "r3c", name: "火口の番人グレン", icon: "🌋", levels: [4, 4, 5, 5, 6] },
+      { id: "r3z", name: "火山の主イグナ", icon: "🧨", levels: [4, 5, 5, 6, 7], boss: true },
+    ] },
+  { name: "しろがねの雪原", icon: "❄️", els: ["ice", "thunder"], rules: { open: true, plus: true, elemental: true },
+    desc: "プラスが登場。2辺以上の合計が同じなら奪える。",
+    opps: [
+      { id: "r4a", name: "雪かきのポロ", icon: "🧤", levels: [5, 5, 5, 6, 6] },
+      { id: "r4b", name: "氷彫りのネーヴ", icon: "🧣", levels: [5, 5, 6, 6, 7] },
+      { id: "r4c", name: "雷読みのゼク", icon: "📡", levels: [5, 6, 6, 7, 7] },
+      { id: "r4z", name: "吹雪の領主フリーネ", icon: "🏔️", levels: [6, 6, 7, 7, 8], boss: true },
+    ] },
+  { name: "たそがれの沼", icon: "☠️", els: ["poison", "holy"], rules: { same: true, sameWall: true, plus: true },
+    desc: "相手の手札が見えない。セイムウォールにも注意。",
+    opps: [
+      { id: "r5a", name: "薬草摘みのニコ", icon: "🧺", levels: [6, 6, 7, 7, 8] },
+      { id: "r5b", name: "沼の占い師オーラ", icon: "🕯️", levels: [6, 7, 7, 8, 8] },
+      { id: "r5c", name: "巡礼の騎士セド", icon: "🏇", levels: [7, 7, 8, 8, 8] },
+      { id: "r5z", name: "沼の魔導師モルグ", icon: "🧪", levels: [7, 8, 8, 8, 9], boss: true },
+    ] },
+  { name: "天空の城", icon: "✨", els: Object.keys(ELEMENTS), rules: { same: true, sameWall: true, plus: true, elemental: true },
+    desc: "すべてのルールが入り乱れる最後の地。",
+    opps: [
+      { id: "r6a", name: "門番のアトラ", icon: "🚪", levels: [7, 8, 8, 9, 9] },
+      { id: "r6b", name: "宮廷楽士リュネ", icon: "🎻", levels: [8, 8, 9, 9, 9] },
+      { id: "r6c", name: "近衛隊長ヴァン", icon: "🎖️", levels: [8, 9, 9, 9, 10] },
+      { id: "r6z", name: "天空王ソラリス", icon: "🏰", levels: [9, 9, 9, 10, 10], boss: true },
+    ] },
+];
+const STORY = [
+ {
+  "intro": [
+   [
+    "🧭",
+    "案内人ピコ",
+    "ここが「はじまりの草原」。カード使いの旅はみんなここから始まるんだ。"
+   ],
+   [
+    "🧭",
+    "案内人ピコ",
+    "ルールはかんたん。辺の数字が大きいほうが、隣のカードを奪える。まずは3人に勝って、長老に挑もう！"
+   ]
+  ],
+  "twist": {
+   "key": "first",
+   "name": "長老の一手",
+   "desc": "必ず長老が先攻になる"
+  },
+  "pre": "ほっほっ、若いの。年寄りには先に打たせてもらうぞい。",
+  "post": "見事じゃ。港町へ行くがよい。海の者たちは「属性」を使いこなすぞ。"
+ },
+ {
+  "intro": [
+   [
+    "🧭",
+    "案内人ピコ",
+    "潮の香りがするね。「さざなみの港町」だよ。"
+   ],
+   [
+    "🧭",
+    "案内人ピコ",
+    "ここでは盤面に属性マスが出てくる。同じ属性のカードを置けば全辺+1、ちがえば-1。水のカードを集めておくといいかも。"
+   ]
+  ],
+  "twist": {
+   "key": "tide",
+   "name": "満ち潮",
+   "desc": "属性マスが5つになり、すべて水属性になる"
+  },
+  "pre": "あたしの店で勝負する気かい？ 潮が満ちたら、盤面はぜんぶ海のものさ。",
+  "post": "いい腕だね！ 山の向こうの火山には、数字合わせの名人がそろってるよ。"
+ },
+ {
+  "intro": [
+   [
+    "🧭",
+    "案内人ピコ",
+    "あつい…「くれないの火山」に着いたよ。"
+   ],
+   [
+    "🧭",
+    "案内人ピコ",
+    "ここのルールは「セイム」。2辺以上が隣と同じ数字なら、まとめて奪える。数字が小さいカードにも出番があるんだ。"
+   ]
+  ],
+  "twist": {
+   "key": "heat",
+   "name": "灼熱",
+   "desc": "ボスの火属性カードは全辺+1"
+  },
+  "pre": "火口の熱がわしのカードを鍛える。燃えつきる覚悟はあるか！",
+  "post": "ぬう…熱い勝負だった。北の雪原では「足し算」に気をつけることだ。"
+ },
+ {
+  "intro": [
+   [
+    "🧭",
+    "案内人ピコ",
+    "さむいっ！ ここは「しろがねの雪原」。"
+   ],
+   [
+    "🧭",
+    "案内人ピコ",
+    "新しいルールは「プラス」。向かい合う辺の合計が2か所で同じなら奪える。置く前に足し算してみてね。"
+   ]
+  ],
+  "twist": {
+   "key": "blizzard",
+   "name": "吹雪",
+   "desc": "あなたの手札からランダムな1枚が全辺-1になる"
+  },
+  "pre": "ようこそ、わが雪原へ。吹雪があなたのカードを1枚、凍えさせるでしょう。",
+  "post": "ふふ、温かい戦いでした。沼地は霧が深い…相手の手札は見えませんよ。"
+ },
+ {
+  "intro": [
+   [
+    "🧭",
+    "案内人ピコ",
+    "うす暗いね…「たそがれの沼」だよ。"
+   ],
+   [
+    "🧭",
+    "案内人ピコ",
+    "ここからは相手の手札が見えない。それに「セイムウォール」で、盤の端は10（A）として数えられるんだ。"
+   ]
+  ],
+  "twist": {
+   "key": "bog",
+   "name": "沼の掟",
+   "desc": "引き分けはあなたの負けになる（サドンデスなし）"
+  },
+  "pre": "ヒヒヒ…この沼では、引き分けは挑戦者の負け。それが掟じゃ。",
+  "post": "ま、参った…。霧の上、天空の城に王がおる。行くがよい。"
+ },
+ {
+  "intro": [
+   [
+    "🧭",
+    "案内人ピコ",
+    "雲の上まで来ちゃった。「天空の城」だ！"
+   ],
+   [
+    "🧭",
+    "案内人ピコ",
+    "これまでのルールがぜんぶ出てくる最後の地だよ。集めたカードと強化で、最高のデッキを組もう。"
+   ]
+  ],
+  "twist": {
+   "key": "majesty",
+   "name": "王の威光",
+   "desc": "ボスのカードはすべて全辺+1"
+  },
+  "pre": "よくぞここまで来た、旅のカード使いよ。王の威光の前に、その力を示してみよ。",
+  "post": "みごとだ…。そなたこそ、まことのカード使い。この空は、そなたのものだ。"
+ }
+];
+const PROLOGUE = [["🧭", "案内人ピコ", "やあ、新しいカード使いさん！ ぼくは案内人のピコ。"],
+  ["🧭", "案内人ピコ", "この世界では、3×3の盤面でカードを奪い合う「ルミナ・スクエア」で腕をきそうんだ。"],
+  ["🧭", "案内人ピコ", "勝てば相手のカードが1枚もらえて、経験値とゴールドも手に入る。6つの地方をめぐって、天空の城の王をめざそう！"]];
+const ENDING = [["🧭", "案内人ピコ", "やったね！ 6つの地方をすべて制覇したよ！"],
+  ["🧭", "案内人ピコ", "でも旅は終わらない。図鑑の100枚、ぜんぶ集められるかな？"]];
+REGIONS.forEach((r, i) => r.opps.forEach(o => { o.region = i; if (o.boss) Object.assign(o, { twist: STORY[i].twist, pre: STORY[i].pre, post: STORY[i].post }); }));
+const ALL_OPPS = REGIONS.flatMap(r => r.opps);
+const BASE_CAP = 8, CAP_PER_WIN = 2;
+
+// ===================== セーブ =====================
+const SAVE_KEY = "lumina-square-save-v1";
+function newSave() {
+  const starters = [...byLevel(1).slice(0, 3), ...byLevel(2).slice(0, 4)].map(c => c.id);
+  const owned = {};
+  starters.forEach(id => owned[id] = 1);
+  return { owned, deck: [starters[0], starters[1], starters[3], starters[4], starters[5]], wins: {}, gold: 0, exp: 0, boosts: {}, seen: {} };
+}
+function loadSave() {
+  try {
+    const s = JSON.parse(localStorage.getItem(SAVE_KEY));
+    if (s && s.owned && Array.isArray(s.deck) && s.wins) {
+      s.deck = s.deck.filter(id => CARDS[id] && s.owned[id]);
+      s.gold = s.gold || 0; s.exp = s.exp || 0; s.boosts = s.boosts || {}; s.seen = s.seen || {};
+      return s;
+    }
+  } catch (e) { /* 壊れたデータは作り直す */ }
+  return newSave();
+}
+let save = loadSave();
+function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* 保存不可の環境でも遊べる */ } }
+
+const beaten = id => (save.wins[id] || 0) > 0;
+const beatenCount = () => ALL_OPPS.filter(o => beaten(o.id)).length;
+// プレイヤーレベル：累計経験値 15×n×(n-1) でLv n（最大10）
+const MAX_PLV = 10;
+const lvNeed = n => 15 * n * (n - 1);
+const playerLv = () => { let n = 1; while (n < MAX_PLV && save.exp >= lvNeed(n + 1)) n++; return n; };
+const deckCap = () => BASE_CAP + CAP_PER_WIN * beatenCount() + (playerLv() - 1);
+// 対戦中のカード1枚は「ID + 強化した辺 + 全辺補正」を1つの数にまとめて持つ
+const mk = (id, boost = -1, mod = 0) => id + 1000 * (boost + 1) + 10000 * (mod === 1 ? 1 : mod === -1 ? 2 : 0);
+const cid = x => x % 1000;
+const cardOf = x => CARDS[x % 1000];
+const boostOf = x => Math.floor(x / 1000) % 10 - 1;
+const modOf = x => [0, 1, -1][Math.floor(x / 10000)];
+const valOf = (x, d) => Math.max(1, Math.min(10, cardOf(x).v[d] + (boostOf(x) === d ? 1 : 0) + modOf(x)));
+const myInst = id => mk(id, save.boosts[id] != null ? save.boosts[id] : -1);
+const oppCost = o => o.levels.reduce((a, b) => a + b, 0);
+const packPrice = i => 50 * (i + 1);
+const deckCost = () => save.deck.reduce((a, id) => a + CARDS[id].lv, 0);
+const ownedKinds = () => CARDS.filter(c => save.owned[c.id]).length;
+const regionUnlocked = i => i === 0 || beaten(REGIONS[i - 1].opps.find(o => o.boss).id);
+const oppUnlocked = o => regionUnlocked(o.region) && (!o.boss || REGIONS[o.region].opps.every(x => x.boss || beaten(x.id)));
+function deckProblem() {
+  if (save.deck.length !== 5) return "デッキは5枚必要です";
+  if (deckCost() > deckCap()) return `デッキコストが上限を超えています（${deckCost()}/${deckCap()}）`;
+  return "";
+}
+
+// ===================== 状態 =====================
+const rules = { ...NO_RULES };                       // 対戦中に有効なルール
+const freeRules = { ...NO_RULES, open: true };       // フリー対戦の設定
+let difficulty = 2, freeDifficulty = 2;
+let tab = "adv";
+let picked = [];          // フリー対戦で選んだカードID
+let activeLv = 1, dexLv = 1;
+let lastFree = null;
+let G = null;
+let busy = false;
+let selectedHand = -1;
+
+const $ = id => document.getElementById(id);
+const pref = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* 保存できなくても動く */ } } };
+const THEME_NAMES = { a: "羊皮紙と木の卓", b: "星空とクリスタル（標準）" };
+let theme = pref.get("lumina-theme") === "a" ? "a" : "b";   // 標準は星空。羊皮紙はオプション
+let soundOn = pref.get("lumina-sound") !== "off";
+function applyPrefs() {
+  document.body.classList.remove("theme-a", "theme-b");
+  document.body.classList.add("theme-" + theme);
+  $("themeBtn").textContent = `🎨 見た目：${THEME_NAMES[theme]}`;
+  $("soundBtn").textContent = soundOn ? "🔊 効果音：オン" : "🔇 効果音：オフ";
+}
+// 効果音（音声ファイルを使わず、その場で音を合成する）
+let actx = null;
+function tone(freq, dur, type = "sine", vol = 0.08, when = 0) {
+  if (!soundOn) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + when;
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(actx.destination);
+    o.start(t); o.stop(t + dur);
+  } catch (e) { /* 音が出せない環境では無音 */ }
+}
+const seq = (notes, dur, type, vol, step) => notes.forEach((f, i) => tone(f, dur, type, vol, i * step));
+const SFX = {
+  click: () => tone(660, 0.05, "sine", 0.05),
+  place: () => { tone(180, 0.12, "triangle", 0.14); tone(90, 0.1, "sine", 0.1, 0.02); },
+  flip: () => seq([520, 780], 0.11, "square", 0.045, 0.06),
+  special: () => seq([523, 659, 784, 1047], 0.18, "triangle", 0.09, 0.07),
+  win: () => seq([523, 659, 784, 1047, 1319], 0.32, "triangle", 0.1, 0.12),
+  lose: () => seq([392, 330, 262, 196], 0.36, "sawtooth", 0.045, 0.16),
+  coin: () => seq([988, 1319], 0.2, "square", 0.045, 0.08),
+  talk: () => tone(440, 0.04, "sine", 0.04),
+};
+const rand = n => Math.floor(Math.random() * n);
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rand(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const fmt = n => n >= 10 ? "A" : String(n);
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const ruleText = r => { const on = Object.keys(RULE_NAMES).filter(k => r[k]).map(k => RULE_NAMES[k]); return on.length ? on.join(" / ") : "ベーシック"; };
+
+// ===================== ゲームロジック（純粋関数） =====================
+function effValue(cell, dir) {
+  const base = valOf(cell.card, dir);
+  if (!rules.elemental || !cell.tile) return base;
+  const mod = cardOf(cell.card).el === cell.tile ? 1 : -1;
+  return Math.max(1, Math.min(10, base + mod));
+}
+
+function cloneState(s) {
+  return { board: s.board.map(c => ({ ...c })), hands: { P: s.hands.P.slice(), C: s.hands.C.slice() }, turn: s.turn };
+}
+
+// 手番側が手札 handIdx のカードを pos に置く。新状態とイベント列を返す。
+function applyMove(s, handIdx, pos) {
+  const ns = cloneState(s);
+  const me = s.turn, foe = me === "P" ? "C" : "P";
+  const cardId = ns.hands[me].splice(handIdx, 1)[0];
+  ns.board[pos].card = cardId;
+  ns.board[pos].owner = me;
+  const events = [];
+  const r0 = Math.floor(pos / 3), c0 = pos % 3;
+  const neigh = DIRS.map(([dr, dc]) => {
+    const r = r0 + dr, c = c0 + dc;
+    if (r < 0 || r > 2 || c < 0 || c > 2) return -1;   // 壁
+    const p = r * 3 + c;
+    return ns.board[p].card == null ? null : p;        // null = 空き
+  });
+  const comboQueue = [];
+  const flip = (p, type) => {
+    if (ns.board[p].owner === foe) {
+      ns.board[p].owner = me;
+      events.push({ type, pos: p });
+      return true;
+    }
+    return false;
+  };
+
+  // セイム
+  if (rules.same) {
+    const hits = [];
+    let wallHits = 0;
+    for (let d = 0; d < 4; d++) {
+      const my = effValue(ns.board[pos], d);
+      if (neigh[d] === -1) {
+        if (rules.sameWall && my === 10) wallHits++;
+      } else if (neigh[d] != null) {
+        if (my === effValue(ns.board[neigh[d]], OPP[d])) hits.push(neigh[d]);
+      }
+    }
+    if (hits.length + wallHits >= 2 && hits.some(p => ns.board[p].owner === foe)) {
+      events.push({ type: "banner", text: rules.sameWall && wallHits ? "セイムウォール！" : "セイム！" });
+      hits.forEach(p => { if (flip(p, "same")) comboQueue.push(p); });
+    }
+  }
+  // プラス
+  if (rules.plus) {
+    const sums = {};
+    for (let d = 0; d < 4; d++) {
+      if (neigh[d] == null || neigh[d] === -1) continue;
+      const s2 = effValue(ns.board[pos], d) + effValue(ns.board[neigh[d]], OPP[d]);
+      (sums[s2] = sums[s2] || []).push(neigh[d]);
+    }
+    const targets = new Set();
+    Object.values(sums).forEach(list => { if (list.length >= 2) list.forEach(p => targets.add(p)); });
+    if ([...targets].some(p => ns.board[p].owner === foe)) {
+      events.push({ type: "banner", text: "プラス！" });
+      targets.forEach(p => { if (flip(p, "plus")) comboQueue.push(p); });
+    }
+  }
+  // コンボ（セイム／プラスで奪ったカードから連鎖）
+  let comboAnnounced = false;
+  while (comboQueue.length) {
+    const p = comboQueue.shift();
+    const r1 = Math.floor(p / 3), c1 = p % 3;
+    for (let d = 0; d < 4; d++) {
+      const r = r1 + DIRS[d][0], c = c1 + DIRS[d][1];
+      if (r < 0 || r > 2 || c < 0 || c > 2) continue;
+      const q = r * 3 + c;
+      if (ns.board[q].card == null || ns.board[q].owner !== foe) continue;
+      if (effValue(ns.board[p], d) > effValue(ns.board[q], OPP[d])) {
+        if (!comboAnnounced) { events.push({ type: "banner", text: "コンボ！" }); comboAnnounced = true; }
+        flip(q, "combo");
+        comboQueue.push(q);
+      }
+    }
+  }
+  // 通常ルール
+  for (let d = 0; d < 4; d++) {
+    const q = neigh[d];
+    if (q == null || q === -1 || ns.board[q].owner !== foe) continue;
+    if (effValue(ns.board[pos], d) > effValue(ns.board[q], OPP[d])) flip(q, "basic");
+  }
+  ns.turn = foe;
+  return { state: ns, events };
+}
+
+function countScore(s) {
+  let P = s.hands.P.length, C = s.hands.C.length;
+  s.board.forEach(c => { if (c.card != null) { if (c.owner === "P") P++; else C++; } });
+  return { P, C };
+}
+const isOver = s => s.board.every(c => c.card != null);
+
+// ===================== CPU（αβ探索） =====================
+function evaluate(s) { const sc = countScore(s); return sc.C - sc.P; }
+
+function legalMoves(s) {
+  const moves = [];
+  const seen = new Set();
+  s.hands[s.turn].forEach((cid, i) => {
+    if (seen.has(cid)) return; seen.add(cid);
+    s.board.forEach((c, p) => { if (c.card == null) moves.push([i, p]); });
+  });
+  return moves;
+}
+
+function search(s, depth, alpha, beta) {
+  if (depth === 0 || isOver(s)) return evaluate(s);
+  const maxing = s.turn === "C";
+  let best = maxing ? -Infinity : Infinity;
+  for (const [i, p] of legalMoves(s)) {
+    const v = search(applyMove(s, i, p).state, depth - 1, alpha, beta);
+    if (maxing) { best = Math.max(best, v); alpha = Math.max(alpha, v); }
+    else { best = Math.min(best, v); beta = Math.min(beta, v); }
+    if (beta <= alpha) break;
+  }
+  return best;
+}
+
+function cpuChoose(s) {
+  const moves = shuffle(legalMoves(s));
+  if (difficulty === 1 && Math.random() < 0.35) return moves[0];
+  let best = -Infinity, bestMove = moves[0];
+  const empty = s.board.filter(c => c.card == null).length;
+  const depth = difficulty === 3 ? (empty <= 6 ? empty : 3) : difficulty;
+  for (const [i, p] of moves) {
+    // 同点なら強いカードを温存する
+    const v = search(applyMove(s, i, p).state, depth - 1, -Infinity, Infinity) - cardOf(s.hands.C[i]).sum * 0.001;
+    if (v > best) { best = v; bestMove = [i, p]; }
+  }
+  return bestMove;
+}
+
+// ===================== カード描画 =====================
+function cardEl(cid, owner, opts = {}) {
+  const d = document.createElement("div");
+  if (opts.hidden) { d.className = "card back"; return d; }
+  const c = cardOf(cid);
+  if (opts.unknown) {
+    d.className = "card neutral unknown";
+    d.title = "まだ持っていないカード";
+    d.innerHTML = `<div class="art">${c.art}</div><div class="nm">？？？</div><div class="lv">Lv${c.lv}</div>`;
+    return d;
+  }
+  d.className = "card " + (owner === "C" ? "cpu" : owner === "N" ? "neutral" : "");
+  d.title = `${c.name}（Lv${c.lv}・合計${c.sum}${c.el ? "・" + ELEMENTS[c.el] : ""}）`;
+  const vals = [0, 1, 2, 3].map(dd => opts.cell ? effValue(opts.cell, dd) : valOf(cid, dd));
+  if (boostOf(cid) >= 0) d.title += "　強化済み";
+  d.innerHTML = ["t", "r", "b", "l"].map((k, i) => {
+    const m = vals[i] > c.v[i] ? (boostOf(cid) === i && vals[i] === c.v[i] + 1 ? " boost" : " up") : vals[i] < c.v[i] ? " down" : "";
+    return `<span class="n ${k}${m}">${fmt(vals[i])}</span>`;
+  }).join("") +
+    `<div class="art">${c.art}</div><div class="nm">${c.name}</div>` +
+    (c.el ? `<div class="el">${ELEMENTS[c.el]}</div>` : "") +
+    `<div class="lv">Lv${c.lv}</div>` +
+    (opts.count != null ? `<div class="cnt">×${opts.count}</div>` : "") +
+    (opts.isNew ? `<div class="new">NEW</div>` : "");
+  return d;
+}
+
+function lvTabs(current, onPick, label) {
+  const tabs = el("div", "lvtabs");
+  LEVELS.forEach(lv => {
+    const b = el("button", lv === current ? "active" : "", label ? label(lv) : `Lv${lv}`);
+    b.onclick = () => onPick(lv);
+    tabs.appendChild(b);
+  });
+  return tabs;
+}
+
+// ===================== ホーム画面 =====================
+const TABS = [["adv", "🗺️ 冒険"], ["deck", "🃏 デッキ・強化"], ["shop", "🛒 ショップ"], ["dex", "📖 図鑑"], ["free", "⚔️ フリー対戦"]];
+let lastPack = null;
+function showHome(t) {
+  if (t) tab = t;
+  G = null;
+  $("gameView").classList.add("hidden");
+  $("resultView").classList.add("hidden");
+  $("home").classList.remove("hidden");
+  document.body.classList.remove("ingame");
+  const tabs = $("tabs"); tabs.innerHTML = "";
+  TABS.forEach(([k, label]) => {
+    const b = el("button", k === tab ? "active" : "", label);
+    b.onclick = () => { SFX.click(); showHome(k); };
+    tabs.appendChild(b);
+  });
+  const plv = playerLv();
+  $("summary").textContent = `プレイヤーLv${plv}（${plv < MAX_PLV ? `次のLvまで ${lvNeed(plv + 1) - save.exp}` : "最大"}）　｜　💰 ${save.gold}　｜　デッキコスト ${deckCost()}/${deckCap()}　｜　図鑑 ${ownedKinds()}/${CARDS.length}　｜　倒した相手 ${beatenCount()}/${ALL_OPPS.length}`;
+  const body = $("tabBody"); body.innerHTML = "";
+  ({ adv: renderAdventure, deck: renderDeck, shop: renderShop, dex: renderDex, free: renderFree })[tab](body);
+}
+
+let mapSel = -1;
+function renderAdventure(body) {
+  const prob = deckProblem();
+  if (prob) body.appendChild(el("div", "warn", `⚠ ${prob}。「デッキ・強化」タブで組み直してください。`));
+  if (mapSel < 0 || !regionUnlocked(mapSel)) REGIONS.forEach((r, i) => { if (regionUnlocked(i)) mapSel = i; });
+  // 地方をつなぐ地図
+  const map = el("div", "map");
+  REGIONS.forEach((r, i) => {
+    const open = regionUnlocked(i), done = beaten(r.opps.find(o => o.boss).id);
+    if (i) map.appendChild(el("div", "path" + (open ? " open" : "")));
+    const n = el("button", "node" + (i === mapSel ? " sel" : "") + (open ? "" : " locked"),
+      `<span class="nico">${open ? r.icon : "🔒"}</span><span class="nname">${r.name}</span>${done ? '<span class="nflag">👑</span>' : ""}`);
+    n.disabled = !open;
+    n.title = open ? r.name : "前の地方のボスを倒すと行けるようになります";
+    n.onclick = () => { mapSel = i; SFX.click(); showHome(); };
+    map.appendChild(n);
+  });
+  body.appendChild(map);
+  // 選んだ地方の対戦相手
+  const r = REGIONS[mapSel];
+  const box = el("div", "region");
+  box.appendChild(el("h3", "", `${r.icon} ${r.name}`));
+  box.appendChild(el("div", "muted", `ルール：${ruleText(r.rules)}　／　${r.desc}`));
+  const list = el("div", "opps");
+  r.opps.forEach(o => {
+    const ok = oppUnlocked(o);
+    const card = el("div", "opp" + (o.boss ? " boss" : ""));
+    card.appendChild(el("div", "who", `<span class="ico">${o.icon}</span>${o.boss ? "【ボス】" : ""}${o.name}`));
+    card.appendChild(el("div", "muted", `カードLv ${Math.min(...o.levels)}〜${Math.max(...o.levels)}（コスト${oppCost(o)}）<br>勝利 ${save.wins[o.id] || 0}回${beaten(o.id) ? " ✅" : ""}`));
+    if (o.boss) card.appendChild(el("div", "twist", `特別ルール「${o.twist.name}」：${o.twist.desc}${o.twist.key === "bog" ? "" : "／引き分けはサドンデス"}`));
+    const b = el("button", "primary small", ok ? "⚔️ 対戦する" : "🔒 ほかの3人に勝つと挑戦できます");
+    b.disabled = !ok || !!prob;
+    b.onclick = () => { SFX.click(); startAdventure(o); };
+    card.appendChild(b);
+    list.appendChild(card);
+  });
+  box.appendChild(list);
+  body.appendChild(box);
+  body.appendChild(el("div", "muted", "<br>勝つと相手の手札から1枚もらえ、経験値とゴールドも手に入ります（負けてもカードは失いません）。デッキコストの上限は、はじめての相手に勝つと+2、プレイヤーレベルが上がると+1されます。"));
+}
+
+function renderDeck(body) {
+  const cost = deckCost(), cap = deckCap();
+  body.appendChild(el("div", "row between", `<span>デッキ（${save.deck.length}/5枚）　コスト <b style="color:${cost > cap ? "var(--warn)" : "var(--good)"}">${cost}</b> / ${cap}</span><span class="muted">コスト＝カードのレベルの合計</span>`));
+  const slots = el("div", "collection");
+  for (let i = 0; i < 5; i++) {
+    if (i < save.deck.length) {
+      const e = cardEl(myInst(save.deck[i]), "P");
+      e.classList.add("selectable");
+      e.title += "　クリックで外す";
+      e.onclick = () => { save.deck.splice(i, 1); persist(); showHome(); };
+      slots.appendChild(e);
+    } else slots.appendChild(el("div", "slot", "空き"));
+  }
+  body.appendChild(slots);
+  const prob = deckProblem();
+  if (prob) body.appendChild(el("div", "warn", `⚠ ${prob}`));
+  body.appendChild(el("div", "muted", "<br>持っているカード（クリックでデッキに入れる）"));
+  const list = el("div", "collection");
+  CARDS.filter(c => save.owned[c.id]).sort((a, b) => a.lv - b.lv || a.id - b.id).forEach(c => {
+    const used = save.deck.filter(id => id === c.id).length;
+    const left = save.owned[c.id] - used;
+    const e = cardEl(myInst(c.id), "P", { count: left });
+    if (left > 0 && save.deck.length < 5) {
+      e.classList.add("selectable");
+      e.onclick = () => { save.deck.push(c.id); persist(); showHome(); };
+    } else e.classList.add("dim");
+    list.appendChild(e);
+  });
+  body.appendChild(list);
+  // カード強化
+  body.appendChild(el("div", "", "<br><b>🔨 カード強化</b>"));
+  body.appendChild(el("div", "muted", "同じカードを2枚以上持っていると、1枚を使って好きな1辺を+1できます（1種類につき1回・レベルとコストは変わりません）。"));
+  const elig = CARDS.filter(c => save.owned[c.id] >= 2 && save.boosts[c.id] == null).sort((a, b) => a.lv - b.lv || a.id - b.id);
+  if (!elig.length) body.appendChild(el("div", "muted", "いま強化できるカードはありません。"));
+  elig.forEach(c => {
+    const rowE = el("div", "enh");
+    rowE.appendChild(cardEl(c.id, "P", { count: save.owned[c.id] }));
+    ["上", "右", "下", "左"].forEach((nm, d) => {
+      const b = el("button", "small", `${nm} ${fmt(c.v[d])}→${fmt(c.v[d] + 1)}`);
+      b.disabled = c.v[d] >= 10;
+      b.onclick = () => {
+        if (!confirm(`「${c.name}」を1枚使って、${nm}の辺を+1します。よろしいですか？`)) return;
+        save.owned[c.id]--;
+        save.boosts[c.id] = d;
+        while (save.deck.filter(id => id === c.id).length > save.owned[c.id]) save.deck.splice(save.deck.lastIndexOf(c.id), 1);
+        persist(); showHome();
+      };
+      rowE.appendChild(b);
+    });
+    body.appendChild(rowE);
+  });
+}
+
+function packRange(i) { const ls = REGIONS[i].opps.flatMap(o => o.levels); return [Math.min(...ls), Math.max(...ls)]; }
+function renderShop(body) {
+  body.appendChild(el("div", "muted", "ゴールドでカードパック（3枚入り）を買えます。地方に行けるようになると、その地方のパックが並びます。"));
+  if (lastPack) {
+    body.appendChild(el("div", "notes", `「${REGIONS[lastPack.region].name}パック」を開けた！`));
+    const got = el("div", "collection");
+    lastPack.cards.forEach(c => got.appendChild(cardEl(myInst(c.id), "P", { isNew: c.isNew })));
+    body.appendChild(got);
+  }
+  const list = el("div", "opps");
+  REGIONS.forEach((r, i) => {
+    if (!regionUnlocked(i)) return;
+    const [lo, hi] = packRange(i);
+    const box = el("div", "opp");
+    box.appendChild(el("div", "who", `<span class="ico">${r.icon}</span>${r.name}パック`));
+    box.appendChild(el("div", "muted", `Lv${lo}〜${hi} のカード3枚（低いLvが出やすい）<br>${r.els.length < 8 ? r.els.map(e => ELEMENTS[e]).join("") + " 属性が出やすい" : "全属性"}`));
+    const b = el("button", "primary small", `💰 ${packPrice(i)} で買う`);
+    b.disabled = save.gold < packPrice(i);
+    b.onclick = () => {
+      save.gold -= packPrice(i);
+      const cards = Array.from({ length: 3 }, () => {
+        const id = pickCard(lo + Math.min(rand(hi - lo + 1), rand(hi - lo + 1)), r.els);
+        const isNew = !save.owned[id];
+        save.owned[id] = (save.owned[id] || 0) + 1;
+        return { id, isNew };
+      });
+      SFX.coin();
+      lastPack = { region: i, cards };
+      persist(); showHome();
+    };
+    box.appendChild(b);
+    list.appendChild(box);
+  });
+  body.appendChild(list);
+}
+
+function renderDex(body) {
+  body.appendChild(lvTabs(dexLv, lv => { dexLv = lv; showHome(); },
+    lv => `Lv${lv} <small>${byLevel(lv).filter(c => save.owned[c.id]).length}/${byLevel(lv).length}</small>`));
+  const base = 10 + (dexLv - 1) * 2;
+  body.appendChild(el("div", "muted", `<br>Lv${dexLv}：四辺の合計が ${dexLv === 10 ? "28以上" : base + "〜" + (base + 1)} のカード`));
+  const list = el("div", "collection");
+  byLevel(dexLv).forEach(c => list.appendChild(save.owned[c.id] ? cardEl(myInst(c.id), "P", { count: save.owned[c.id] }) : cardEl(c.id, "N", { unknown: true })));
+  body.appendChild(list);
+  const reset = el("button", "small", "セーブデータを消して最初から");
+  reset.style.marginTop = "16px";
+  reset.onclick = () => { if (confirm("集めたカードと進行状況をすべて消します。よろしいですか？")) { save = newSave(); lastPack = null; persist(); showHome("adv"); prologue(); } };
+  body.appendChild(reset);
+}
+
+function renderFree(body) {
+  body.appendChild(el("div", "muted", "すべてのカードとルールを自由に選んで遊べます（冒険の進行には影響しません）。"));
+  const head = el("div", "row between", `<strong>ルール設定</strong>`);
+  const lab = el("label", "", "CPUの強さ ");
+  const sel = el("select", "", `<option value="1">やさしい</option><option value="2">ふつう</option><option value="3">つよい</option>`);
+  sel.value = String(freeDifficulty);
+  sel.onchange = () => freeDifficulty = Number(sel.value);
+  lab.appendChild(sel); head.appendChild(lab);
+  head.style.marginTop = "10px";
+  body.appendChild(head);
+  const hints = { open: "相手の手札が見える", same: "2辺以上が同じ数字なら奪う", sameWall: "盤の端を10として扱う", plus: "2辺以上の合計が同じなら奪う",
+                  elemental: "属性マスで±1", random: "手札をランダムで配る", suddenDeath: "引き分けなら持ち札で再戦" };
+  const rbox = el("div", "rules");
+  Object.keys(RULE_NAMES).forEach(k => {
+    const l = el("label");
+    const inp = el("input"); inp.type = "checkbox"; inp.checked = freeRules[k];
+    inp.onchange = () => {
+      freeRules[k] = inp.checked;
+      if (k === "sameWall" && inp.checked) freeRules.same = true;
+      if (k === "same" && !inp.checked) freeRules.sameWall = false;
+      showHome();
+    };
+    l.appendChild(inp); l.appendChild(document.createTextNode(RULE_NAMES[k] + " "));
+    l.appendChild(el("small", "", hints[k]));
+    rbox.appendChild(l);
+  });
+  body.appendChild(rbox);
+  body.appendChild(el("details", "", `<summary>あそびかた</summary><ul>
+    <li>自分と相手が5枚ずつ手札を持ち、交互に1枚ずつ 3×3 の盤面に置きます。</li>
+    <li>置いたカードの辺の数字が、隣にある相手カードの向かい合う辺の数字より大きければ、そのカードを奪って自分の色にします（A = 10）。</li>
+    <li><b>セイム</b>：置いたカードの2辺以上が、隣のカードの向かい合う辺と同じ数字なら、その相手カードをまとめて奪います。</li>
+    <li><b>プラス</b>：置いたカードと隣のカードの「向かい合う辺の合計」が2か所以上で同じなら、その相手カードを奪います。</li>
+    <li><b>コンボ</b>：セイム／プラスで奪ったカードは、さらに通常ルールで隣の相手カードを奪います（連鎖します）。</li>
+    <li><b>エレメンタル</b>：属性のついたマスに同じ属性のカードを置くと全辺+1、違う属性（または無属性）なら-1。</li>
+    <li>9マス埋まった時点で、盤面＋手札のうち自分の色のカードが多いほうの勝ちです。</li></ul>`));
+  if (!freeRules.random) {
+    const row = el("div", "row between", `<span>手札を5枚選んでください（<b>${picked.length}</b>/5）</span>`);
+    row.style.marginTop = "12px";
+    const btns = el("span", "row");
+    const auto = el("button", "small", "おまかせ"); auto.onclick = () => { picked = randomHand(); showHome(); };
+    const clr = el("button", "small", "クリア"); clr.onclick = () => { picked = []; showHome(); };
+    btns.appendChild(auto); btns.appendChild(clr); row.appendChild(btns);
+    body.appendChild(row);
+    if (picked.length) {
+      const selBox = el("div", "collection");
+      picked.forEach((id, i) => {
+        const e = cardEl(id, "P"); e.classList.add("selectable", "picked");
+        e.onclick = () => { picked.splice(i, 1); showHome(); };
+        selBox.appendChild(e);
+      });
+      body.appendChild(selBox);
+    }
+    body.appendChild(lvTabs(activeLv, lv => { activeLv = lv; showHome(); }));
+    const col = el("div", "collection");
+    byLevel(activeLv).forEach(c => {
+      const e = cardEl(c.id, "P");
+      const idx = picked.indexOf(c.id);
+      if (idx >= 0) e.classList.add("picked");
+      e.classList.add("selectable");
+      e.onclick = () => { if (idx >= 0) picked.splice(idx, 1); else if (picked.length < 5) picked.push(c.id); showHome(); };
+      col.appendChild(e);
+    });
+    body.appendChild(col);
+  }
+  const start = el("button", "primary", "対戦開始");
+  start.disabled = !freeRules.random && picked.length !== 5;
+  start.onclick = startFree;
+  const wrap = el("div", "row"); wrap.style.cssText = "justify-content:center;margin-top:14px";
+  wrap.appendChild(start);
+  body.appendChild(wrap);
+}
+
+// ===================== 会話 =====================
+function say(lines) {
+  return new Promise(resolve => {
+    let i = 0, timer = null, shown = 0;
+    const stop = () => { clearInterval(timer); timer = null; $("dlgText").textContent = lines[i][2]; };
+    const show = () => {
+      $("dlgIcon").textContent = lines[i][0];
+      $("dlgName").textContent = lines[i][1];
+      $("dlgNext").textContent = i === lines.length - 1 ? "とじる" : "つづける ▶";
+      shown = 0;
+      $("dlgText").textContent = "";
+      timer = setInterval(() => {
+        shown++;
+        $("dlgText").textContent = lines[i][2].slice(0, shown);
+        if (shown % 3 === 1) SFX.talk();
+        if (shown >= lines[i][2].length) stop();
+      }, 28);
+    };
+    $("dlgNext").onclick = () => {
+      if (timer) return stop();          // 表示途中なら全文を出す
+      if (++i < lines.length) show(); else { $("dialog").classList.add("hidden"); resolve(); }
+    };
+    show();
+    $("dialog").classList.remove("hidden");
+  });
+}
+async function prologue() {
+  if (save.seen.intro) return;
+  save.seen.intro = 1; persist();
+  await say(PROLOGUE);
+}
+
+// ===================== 手札づくり =====================
+function pickCard(lv, els) {
+  const pool = byLevel(lv);
+  const fav = els ? pool.filter(c => els.includes(c.el)) : [];
+  const from = fav.length && Math.random() < 0.7 ? fav : pool;
+  return from[rand(from.length)].id;
+}
+function randomHand() {
+  const base = 1 + rand(8);
+  return Array.from({ length: 5 }, () => pickCard(base + rand(3)));
+}
+
+// ===================== 対戦の開始 =====================
+function startFree() {
+  const hp = freeRules.random ? randomHand() : picked.slice();
+  lastFree = hp;
+  Object.assign(rules, NO_RULES, freeRules);
+  difficulty = freeDifficulty;
+  const hc = hp.map(id => pickCard(CARDS[id].lv));
+  startGame({ mode: "free", title: "フリー対戦" }, hp, hc);
+}
+
+async function startAdventure(o) {
+  if (deckProblem() || !oppUnlocked(o)) return;
+  const r = REGIONS[o.region];
+  if (!save.seen["r" + o.region]) { save.seen["r" + o.region] = 1; persist(); await say(STORY[o.region].intro); }
+  if (o.boss && !save.seen[o.id]) { save.seen[o.id] = 1; persist(); await say([[o.icon, o.name, o.pre], ["📜", "特別ルール「" + o.twist.name + "」", o.twist.desc]]); }
+  const tw = o.boss ? o.twist.key : "";
+  Object.assign(rules, NO_RULES, r.rules, o.boss ? { suddenDeath: tw !== "bog" } : {});
+  difficulty = o.boss || o.region >= 4 ? 3 : o.region === 0 ? 1 : 2;
+  let hc = o.levels.map(lv => pickCard(lv, r.els));
+  const hp = save.deck.map(myInst);
+  if (tw === "heat") hc = hc.map(id => CARDS[id].el === "fire" ? mk(id, -1, 1) : id);
+  if (tw === "majesty") hc = hc.map(id => mk(id, -1, 1));
+  if (tw === "blizzard") { const k = rand(hp.length); hp[k] = mk(cid(hp[k]), boostOf(hp[k]), -1); }
+  startGame({ mode: "adv", opp: o, tw, title: `${r.icon} ${r.name}　vs ${o.name}${o.boss ? "　｜　特別ルール「" + o.twist.name + "」" : ""}` }, hp, hc, tw === "first" ? "C" : undefined);
+}
+
+function makeTiles() {
+  const tiles = Array(9).fill(null);
+  if (rules.elemental && G && G.tw === "tide") {
+    shuffle([...Array(9).keys()]).slice(0, 5).forEach(p => tiles[p] = "water");
+  } else if (rules.elemental) {
+    const keys = G && G.opp ? REGIONS[G.opp.region].els.concat(Object.keys(ELEMENTS)) : Object.keys(ELEMENTS);
+    shuffle([...Array(9).keys()]).slice(0, 1 + rand(4)).forEach(p => tiles[p] = keys[rand(keys.length)]);
+  }
+  return tiles;
+}
+
+function startGame(info, handP, handC, first, round = 1) {
+  G = { ...info, round, first: first || (Math.random() < 0.5 ? "P" : "C"), origC: info.origC || handC.slice() };
+  G.state = { board: makeTiles().map(t => ({ card: null, owner: null, tile: t })), hands: { P: handP.slice(), C: handC.slice() }, turn: G.first };
+  selectedHand = -1;
+  busy = false;
+  $("home").classList.add("hidden");
+  $("resultView").classList.add("hidden");
+  $("gameView").classList.remove("hidden");
+  $("ruleLine").textContent = `${G.title}　｜　ルール：${ruleText(rules)}${round > 1 ? `　（サドンデス ${round}戦目）` : ""}`;
+  document.body.classList.add("ingame");
+  $("oppIcon").textContent = G.opp ? G.opp.icon : "🤖";
+  $("oppName").textContent = G.opp ? G.opp.name : "CPU";
+  window.scrollTo(0, 0);
+  render();
+  nextTurn(true);
+}
+
+// ===================== 対戦画面 =====================
+function render(anim = {}) {
+  const board = $("board");
+  board.innerHTML = "";
+  G.state.board.forEach((cell, p) => {
+    const div = el("div", "cell");
+    if (cell.card == null) {
+      if (cell.tile) div.innerHTML = `<span class="tile">${ELEMENTS[cell.tile]}</span>`;
+      if (G.state.turn === "P" && selectedHand >= 0 && !busy) {
+        div.classList.add("target");
+        div.onclick = () => playerPlace(p);
+      }
+    } else {
+      const ce = cardEl(cell.card, cell.owner, { cell });
+      if (anim.placed === p) ce.classList.add("placed");
+      if (anim.flipped && anim.flipped.includes(p)) ce.classList.add("flip");
+      div.appendChild(ce);
+    }
+    board.appendChild(div);
+  });
+  const hp = $("handP"); hp.innerHTML = "";
+  G.state.hands.P.forEach((cid, i) => {
+    const e = cardEl(cid, "P");
+    if (G.state.turn === "P" && !busy && !isOver(G.state)) {
+      e.classList.add("selectable");
+      e.onclick = () => { selectedHand = selectedHand === i ? -1 : i; render(); };
+    }
+    if (i === selectedHand) e.classList.add("selected");
+    hp.appendChild(e);
+  });
+  const hc = $("handC"); hc.innerHTML = "";
+  G.state.hands.C.forEach((cid, i) => {
+    const e = cardEl(cid, "C", { hidden: !rules.open });
+    if (anim.cpuPick === i) e.classList.add("selected");
+    hc.appendChild(e);
+  });
+  const sc = countScore(G.state);
+  const live = !isOver(G.state);
+  $("barP").classList.toggle("active", live && G.state.turn === "P");
+  $("barC").classList.toggle("active", live && G.state.turn === "C");
+  $("scoreP").textContent = sc.P;
+  $("scoreC").textContent = sc.C;
+}
+
+function banner(text) {
+  const b = el("div", "banner"); b.textContent = text;
+  document.body.appendChild(b);
+  setTimeout(() => b.remove(), 900);
+}
+// 奪ったカードのまわりに光の粒を飛ばす
+function sparks(cells) {
+  cells.forEach(p => {
+    const box = $("board").children[p].getBoundingClientRect();
+    for (let k = 0; k < 10; k++) {
+      const s = el("div", "spark"), a = Math.random() * Math.PI * 2, dist = 30 + Math.random() * 50;
+      s.style.left = box.left + box.width / 2 + "px";
+      s.style.top = box.top + box.height / 2 + "px";
+      s.style.setProperty("--dx", Math.cos(a) * dist + "px");
+      s.style.setProperty("--dy", Math.sin(a) * dist + "px");
+      document.body.appendChild(s);
+      setTimeout(() => s.remove(), 720);
+    }
+  });
+}
+function setStatus(t) { $("status").textContent = t; }
+
+// 置いたあとのイベントを順番にアニメーション
+async function playEvents(prev, result, pos) {
+  const game = G, me = prev.turn;
+  const interim = cloneState(prev);
+  interim.board[pos] = { ...result.state.board[pos], owner: me };
+  interim.hands = result.state.hands;
+  G.state = interim;
+  render({ placed: pos });
+  SFX.place();
+  await sleep(350);
+  let group = [];
+  const flush = async () => {
+    if (!group.length || G !== game) return;
+    group.forEach(p => { G.state.board[p].owner = me; });
+    render({ flipped: group });
+    SFX.flip(); sparks(group);
+    group = [];
+    await sleep(520);
+  };
+  for (const ev of result.events) {
+    if (G !== game) return;
+    if (ev.type === "banner") { await flush(); banner(ev.text); SFX.special(); await sleep(700); }
+    else group.push(ev.pos);
+  }
+  await flush();
+  if (G === game) G.state = result.state;
+}
+
+async function nextTurn(isFirst = false) {
+  const game = G;
+  if (isOver(G.state)) return endGame();
+  if (isFirst) {
+    busy = true;   // コイントス中は操作させない
+    render();
+    setStatus(G.state.turn === "P" ? "コイントス…あなたの先攻です" : "コイントス…相手の先攻です");
+    await sleep(900);
+    if (G !== game) return;
+    busy = false;
+  }
+  if (G.state.turn === "P") {
+    setStatus("あなたの番：手札を選んで、置くマスをクリック");
+    render();
+  } else {
+    setStatus("相手が考えています…");
+    busy = true; render();
+    await sleep(450);
+    if (G !== game) return;
+    const [i, p] = cpuChoose(G.state);
+    render({ cpuPick: i });
+    await sleep(450);
+    if (G !== game) return;
+    const prev = G.state;
+    await playEvents(prev, applyMove(prev, i, p), p);
+    if (G !== game) return;
+    busy = false;
+    render();
+    nextTurn();
+  }
+}
+
+async function playerPlace(pos) {
+  if (busy || selectedHand < 0) return;
+  const game = G;
+  busy = true;
+  const prev = G.state;
+  const res = applyMove(prev, selectedHand, pos);
+  selectedHand = -1;
+  await playEvents(prev, res, pos);
+  if (G !== game) return;
+  busy = false;
+  render();
+  nextTurn();
+}
+
+async function endGame() {
+  const game = G;
+  const sc = countScore(G.state);
+  busy = true;
+  await sleep(500);
+  if (G !== game) return;
+  if (sc.P === sc.C && rules.suddenDeath && G.round < 5) {
+    banner("サドンデス！");
+    setStatus("引き分け！持っているカードで再戦します");
+    await sleep(1500);
+    if (G !== game) return;
+    const hp = [], hc = [];
+    G.state.board.forEach(c => (c.owner === "P" ? hp : hc).push(c.card));
+    hp.push(...G.state.hands.P); hc.push(...G.state.hands.C);
+    return startGame(G, hp, hc, G.tw === "first" ? "C" : G.first === "P" ? "C" : "P", G.round + 1);
+  }
+  const win = sc.P > sc.C, lose = sc.P < sc.C || (sc.P === sc.C && G.tw === "bog");
+  const title = win ? "WIN!" : lose ? "LOSE…" : "DRAW";
+  banner(title);
+  (win ? SFX.win : lose ? SFX.lose : SFX.click)();
+  await sleep(1000);
+  if (G !== game) return;
+  $("resultTitle").textContent = title;
+  $("resultTitle").style.color = win ? "var(--good)" : lose ? "var(--warn)" : "var(--ink-soft)";
+  $("resultText").textContent = `あなた ${sc.P} − ${sc.C} ${G.mode === "adv" ? G.opp.name : "CPU"}`;
+  const notes = $("resultNotes"), reward = $("rewardArea");
+  notes.innerHTML = ""; reward.innerHTML = "";
+  $("resultBtns").classList.remove("hidden");
+  $("backBtn").textContent = G.mode === "adv" ? "冒険にもどる" : "設定にもどる";
+  if (G.mode === "adv" && win) {
+    const o = G.opp, first = !beaten(o.id);
+    save.wins[o.id] = (save.wins[o.id] || 0) + 1;
+    const lines = [gain(oppCost(o), oppCost(o) * 3 * (first && o.boss ? 2 : 1))];
+    persist();
+    if (first && o.boss) {
+      await say([[o.icon, o.name, o.post]].concat(o.region === REGIONS.length - 1 ? ENDING : []));
+      if (G !== game) return;
+    }
+    if (first) lines.push(`はじめて ${o.name} に勝った！ デッキコストの上限が ${deckCap()} に増えた。`);
+    if (first && o.boss) lines.push(o.region + 1 < REGIONS.length ? `新しい地方「${REGIONS[o.region + 1].name}」に行けるようになった！` : "すべての地方を制覇した！ おめでとう！");
+    notes.innerHTML = lines.join("<br>");
+    // 報酬：相手の手札から1枚
+    $("resultBtns").classList.add("hidden");
+    reward.appendChild(el("div", "", "相手のカードから1枚もらえます。選んでください。"));
+    const list = el("div", "collection");
+    G.origC.forEach(id => {
+      id = cid(id);
+      const e = cardEl(id, "C", { isNew: !save.owned[id] });
+      e.classList.add("selectable");
+      e.onclick = () => {
+        save.owned[id] = (save.owned[id] || 0) + 1;
+        persist();
+        reward.innerHTML = "";
+        SFX.coin();
+        reward.appendChild(el("div", "", `「${CARDS[id].name}」を手に入れた！`));
+        const one = el("div", "collection"); one.appendChild(cardEl(myInst(id), "P")); reward.appendChild(one);
+        $("resultBtns").classList.remove("hidden");
+      };
+      list.appendChild(e);
+    });
+    reward.appendChild(list);
+  } else if (G.mode === "adv") {
+    const c = oppCost(G.opp);
+    notes.innerHTML = gain(Math.ceil(c / (lose ? 4 : 2)), 5) + "<br>" + (lose ? "カードは失いません。デッキを見直してもう一度挑戦しよう。" : "引き分け。もう一度挑戦しよう。");
+    persist();
+  }
+  $("resultView").classList.remove("hidden");
+  setStatus("");
+}
+
+// 経験値とゴールドを加算して、結果画面に出す文を返す
+function gain(exp, gold) {
+  const before = playerLv();
+  save.exp += exp; save.gold += gold;
+  let t = `経験値 +${exp}　／　💰 +${gold}`;
+  if (playerLv() > before) t += `<br>プレイヤーレベルが ${playerLv()} に上がった！ デッキコストの上限 +${playerLv() - before}`;
+  return t;
+}
+
+$("againBtn").onclick = () => {
+  if (!G) return showHome();
+  if (G.mode === "adv") return startAdventure(G.opp);
+  if (freeRules.random) return startFree();
+  picked = lastFree.slice();
+  startFree();
+};
+$("backBtn").onclick = () => showHome();
+$("quitBtn").onclick = () => showHome();
+
+$("themeBtn").onclick = () => { theme = theme === "a" ? "b" : "a"; pref.set("lumina-theme", theme); applyPrefs(); SFX.click(); };
+$("soundBtn").onclick = () => { soundOn = !soundOn; pref.set("lumina-sound", soundOn ? "on" : "off"); applyPrefs(); SFX.click(); };
+applyPrefs();
+showHome("adv");
+prologue();
+</script>
+</body>
+</html>
