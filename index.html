@@ -212,6 +212,11 @@
            animation: spark .7s ease-out forwards; }
   @keyframes spark { from { transform: translate(0, 0) scale(1); opacity: 1; } to { transform: translate(var(--dx), var(--dy)) scale(0); opacity: 0; } }
 
+  .skills { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; min-height: 0; }
+  .skill.armed { background: var(--btn-primary); color: var(--btn-primary-ink); box-shadow: 0 0 0 2px var(--hl), 0 0 14px var(--hl); font-weight: bold; }
+  .card.shielded { box-shadow: 0 0 0 3px #7dd3fc, 0 0 18px 3px #7dd3fc; }
+  .card.shielded .lv::after { content: " 🛡️"; }
+
   /* ---- result ---- */
   .result { text-align: center; }
   .result h2 { font-size: clamp(40px, 9vw, 64px); margin: 6px 0; letter-spacing: .1em; animation: rise .6s cubic-bezier(.3, 1.6, .6, 1); text-shadow: 0 3px 0 rgba(0,0,0,.25); }
@@ -261,6 +266,7 @@
     <span class="who"><span class="pi">🧑</span>あなた<span class="turn">▲ あなたの番</span></span>
     <span class="score p" id="scoreP">5</span>
   </div>
+  <div class="skills" id="skillBar"></div>
   <div class="hand p" id="handP"></div>
   <button id="quitBtn" class="small">対戦をやめる</button>
 </section>
@@ -394,6 +400,56 @@ const RAW = [
   ["月影の暗殺者", "🌙", 10, 5, 4, 9, null],
   ["始まりの錬金王", "💎", 8, 7, 7, 6, null],
   ["紅蓮の竜", "🐉", 8, 7, 6, 8, "fire"],
+  ["はっぱイモムシ", "🐛", 2, 4, 3, 2, "earth"],
+  ["こゆきヒヨコ", "🐤", 1, 3, 3, 3, "ice"],
+  ["ちびオバケ", "👻", 4, 1, 4, 2, null],
+  ["ひかりイカ", "🦑", 3, 2, 1, 4, "holy"],
+  ["しびれアリ", "🐜", 2, 4, 3, 2, "thunder"],
+  ["まよいヒツジ", "🐑", 2, 2, 5, 4, null],
+  ["ほのおカタツムリ", "🐌", 3, 2, 4, 3, "fire"],
+  ["かぜリス", "🐿️", 3, 4, 2, 4, "wind"],
+  ["よどみアメーバ", "🧫", 5, 4, 2, 1, "poison"],
+  ["しおかぜペンギン", "🐧", 3, 2, 4, 4, "water"],
+  ["砂漠のラクダ", "🐫", 4, 2, 3, 6, "earth"],
+  ["かみなりオウム", "🦜", 4, 4, 2, 4, "thunder"],
+  ["祈りのアルパカ", "🦙", 5, 3, 5, 2, "holy"],
+  ["氷のアザラシ", "🦭", 2, 5, 4, 3, "ice"],
+  ["さすらいの道化", "🤡", 4, 3, 3, 5, null],
+  ["炎のニワトリ", "🐓", 6, 5, 3, 3, "fire"],
+  ["渦巻きイルカ", "🐬", 5, 5, 4, 2, "water"],
+  ["嵐のアゲハ", "🦋", 2, 6, 3, 6, "wind"],
+  ["沼地のカバ", "🦛", 3, 2, 6, 5, "poison"],
+  ["山賊のかしら", "🧔", 5, 5, 4, 3, null],
+  ["大地のゾウ", "🐘", 4, 7, 5, 3, "earth"],
+  ["雷のトラ", "🐅", 3, 5, 5, 5, "thunder"],
+  ["祝福の鐘つき", "🔔", 6, 3, 6, 4, "holy"],
+  ["氷壁のシロクマ", "🐻‍❄️", 5, 4, 3, 6, "ice"],
+  ["旅の商人", "🎒", 4, 6, 5, 4, null],
+  ["火吹き芸人", "🎪", 3, 4, 8, 6, "fire"],
+  ["大波のサメ", "🦈", 5, 3, 6, 6, "water"],
+  ["疾風の白鳥", "🦢", 4, 7, 3, 7, "wind"],
+  ["妖花ラフレシア", "🌺", 7, 6, 4, 3, "poison"],
+  ["からくり猟犬", "🐕", 5, 4, 6, 6, null],
+  ["大地のゴリラ", "🦍", 6, 4, 5, 8, "earth"],
+  ["稲妻の魔導師", "🪄", 6, 6, 3, 7, "thunder"],
+  ["聖杯の守護者", "🏆", 8, 4, 8, 3, "holy"],
+  ["氷雪の女剣士", "⛸️", 4, 7, 6, 5, "ice"],
+  ["仮面の怪盗", "🎭", 6, 5, 5, 7, null],
+  ["灼熱の恐竜", "🦖", 9, 7, 4, 5, "fire"],
+  ["珊瑚の守り神", "🪸", 7, 7, 7, 3, "water"],
+  ["大空の竜騎士", "🪁", 4, 8, 5, 8, "wind"],
+  ["瘴気の大甲虫", "🪳", 5, 4, 8, 7, "poison"],
+  ["鋼鉄の闘牛", "🐂", 7, 7, 6, 5, null],
+  ["砂塵の覇王", "🏜️", 5, 9, 8, 5, "earth"],
+  ["轟雷の戦神", "🎇", 4, 8, 7, 7, "thunder"],
+  ["聖域の大司教", "⛪", 9, 4, 9, 5, "holy"],
+  ["絶氷の魔鏡", "🪞", 7, 6, 5, 8, "ice"],
+  ["無貌の王", "🗝️", 6, 8, 7, 6, null],
+  ["流星の炎帝", "☄️", 5, 6, 10, 8, "fire"],
+  ["蒼海の女帝", "🧜‍♀️", 8, 4, 8, 8, "water"],
+  ["暁天の鳳", "🦩", 5, 10, 4, 10, "wind"],
+  ["奈落の蟲王", "🦗", 9, 8, 6, 5, "poison"],
+  ["万象の創造主", "🌌", 7, 6, 8, 8, null],
 ];
 // レベルは四辺の合計値で決まる： 10〜11=Lv1, 12〜13=Lv2, … 26〜27=Lv9, 28以上=Lv10
 const levelOf = sum => Math.min(10, Math.max(1, Math.floor((sum - 10) / 2) + 1));
@@ -589,7 +645,7 @@ const PROLOGUE = [["🧭", "案内人ピコ", "やあ、新しいカード使い
   ["🧭", "案内人ピコ", "この世界では、3×3の盤面でカードを奪い合う「ルミナ・スクエア」で腕をきそうんだ。"],
   ["🧭", "案内人ピコ", "勝てば相手のカードが1枚もらえて、経験値とゴールドも手に入る。6つの地方をめぐって、天空の城の王をめざそう！"]];
 const ENDING = [["🧭", "案内人ピコ", "やったね！ 6つの地方をすべて制覇したよ！"],
-  ["🧭", "案内人ピコ", "でも旅は終わらない。図鑑の100枚、ぜんぶ集められるかな？"]];
+  ["🧭", "案内人ピコ", "でも旅は終わらない。図鑑のカード、ぜんぶ集められるかな？"]];
 REGIONS.forEach((r, i) => r.opps.forEach(o => { o.region = i; if (o.boss) Object.assign(o, { twist: STORY[i].twist, pre: STORY[i].pre, post: STORY[i].post }); }));
 const ALL_OPPS = REGIONS.flatMap(r => r.opps);
 const BASE_CAP = 8, CAP_PER_WIN = 2;
@@ -600,7 +656,7 @@ function newSave() {
   const starters = [...byLevel(1).slice(0, 3), ...byLevel(2).slice(0, 4)].map(c => c.id);
   const owned = {};
   starters.forEach(id => owned[id] = 1);
-  return { owned, deck: [starters[0], starters[1], starters[3], starters[4], starters[5]], wins: {}, gold: 0, exp: 0, boosts: {}, seen: {} };
+  return { owned, deck: [starters[0], starters[1], starters[3], starters[4], starters[5]], wins: {}, gold: 0, exp: 0, boosts: {}, seen: {}, skills: [] };
 }
 function loadSave() {
   try {
@@ -642,6 +698,18 @@ function deckProblem() {
   if (deckCost() > deckCap()) return `デッキコストが上限を超えています（${deckCost()}/${deckCap()}）`;
   return "";
 }
+
+// ===================== スキル =====================
+const SKILLS = [
+  { key: "wind", lv: 2, icon: "🍃", name: "追い風", desc: "次に置くカードの全辺が+1される" },
+  { key: "shield", lv: 3, icon: "🛡️", name: "守りの印", desc: "次に置くカードは、直後の相手の番だけ奪われない" },
+  { key: "peek", lv: 5, icon: "👁️", name: "見通し", desc: "この対戦のあいだ、相手の手札が見える（手札が見えない対戦で使える）" },
+  { key: "purify", lv: 7, icon: "💠", name: "浄化", desc: "盤面の属性マスをすべて消す" },
+];
+const skillSlots = () => playerLv() >= 6 ? 2 : playerLv() >= 2 ? 1 : 0;
+const winded = x => mk(cid(x), boostOf(x), Math.min(1, modOf(x) + 1));
+// スキル導入前のセーブデータには、覚えているスキルを自動でセットする
+if (!save.skills) save.skills = SKILLS.filter(s => playerLv() >= s.lv).slice(0, skillSlots()).map(s => s.key);
 
 // ===================== 状態 =====================
 const rules = { ...NO_RULES };                       // 対戦中に有効なルール
@@ -711,7 +779,7 @@ function cloneState(s) {
 }
 
 // 手番側が手札 handIdx のカードを pos に置く。新状態とイベント列を返す。
-function applyMove(s, handIdx, pos) {
+function applyMove(s, handIdx, pos, opts = {}) {
   const ns = cloneState(s);
   const me = s.turn, foe = me === "P" ? "C" : "P";
   const cardId = ns.hands[me].splice(handIdx, 1)[0];
@@ -727,7 +795,7 @@ function applyMove(s, handIdx, pos) {
   });
   const comboQueue = [];
   const flip = (p, type) => {
-    if (ns.board[p].owner === foe) {
+    if (ns.board[p].owner === foe && !ns.board[p].shield) {
       ns.board[p].owner = me;
       events.push({ type, pos: p });
       return true;
@@ -747,7 +815,7 @@ function applyMove(s, handIdx, pos) {
         if (my === effValue(ns.board[neigh[d]], OPP[d])) hits.push(neigh[d]);
       }
     }
-    if (hits.length + wallHits >= 2 && hits.some(p => ns.board[p].owner === foe)) {
+    if (hits.length + wallHits >= 2 && hits.some(p => ns.board[p].owner === foe && !ns.board[p].shield)) {
       events.push({ type: "banner", text: rules.sameWall && wallHits ? "セイムウォール！" : "セイム！" });
       hits.forEach(p => { if (flip(p, "same")) comboQueue.push(p); });
     }
@@ -762,7 +830,7 @@ function applyMove(s, handIdx, pos) {
     }
     const targets = new Set();
     Object.values(sums).forEach(list => { if (list.length >= 2) list.forEach(p => targets.add(p)); });
-    if ([...targets].some(p => ns.board[p].owner === foe)) {
+    if ([...targets].some(p => ns.board[p].owner === foe && !ns.board[p].shield)) {
       events.push({ type: "banner", text: "プラス！" });
       targets.forEach(p => { if (flip(p, "plus")) comboQueue.push(p); });
     }
@@ -776,7 +844,7 @@ function applyMove(s, handIdx, pos) {
       const r = r1 + DIRS[d][0], c = c1 + DIRS[d][1];
       if (r < 0 || r > 2 || c < 0 || c > 2) continue;
       const q = r * 3 + c;
-      if (ns.board[q].card == null || ns.board[q].owner !== foe) continue;
+      if (ns.board[q].card == null || ns.board[q].owner !== foe || ns.board[q].shield) continue;
       if (effValue(ns.board[p], d) > effValue(ns.board[q], OPP[d])) {
         if (!comboAnnounced) { events.push({ type: "banner", text: "コンボ！" }); comboAnnounced = true; }
         flip(q, "combo");
@@ -790,6 +858,9 @@ function applyMove(s, handIdx, pos) {
     if (q == null || q === -1 || ns.board[q].owner !== foe) continue;
     if (effValue(ns.board[pos], d) > effValue(ns.board[q], OPP[d])) flip(q, "basic");
   }
+  // 守りの印は「直後の相手の番」が終わると消える
+  ns.board.forEach(c => { delete c.shield; });
+  if (opts.shield) ns.board[pos].shield = true;
   ns.turn = foe;
   return { state: ns, events };
 }
@@ -970,6 +1041,22 @@ function renderDeck(body) {
     list.appendChild(e);
   });
   body.appendChild(list);
+  // スキル
+  body.appendChild(el("div", "", "<br><b>✨ スキル</b>"));
+  body.appendChild(el("div", "muted", `冒険の対戦中に、それぞれ1回だけ使えます。持ち込めるのは ${skillSlots()} 個（プレイヤーLv2で1個、Lv6で2個）。`));
+  const sk = el("div", "opps");
+  SKILLS.forEach(s => {
+    const have = playerLv() >= s.lv, on = save.skills.includes(s.key);
+    const box = el("div", "opp" + (on ? " boss" : ""));
+    box.appendChild(el("div", "who", `<span class="ico">${s.icon}</span>${s.name}${on ? "　✅" : ""}`));
+    box.appendChild(el("div", "muted", s.desc));
+    const b = el("button", "small" + (on ? "" : " primary"), !have ? `🔒 プレイヤーLv${s.lv}で覚える` : on ? "外す" : "持ち込む");
+    b.disabled = !have || (!on && save.skills.length >= skillSlots());
+    b.onclick = () => { if (on) save.skills = save.skills.filter(k => k !== s.key); else save.skills.push(s.key); persist(); showHome(); };
+    box.appendChild(b);
+    sk.appendChild(box);
+  });
+  body.appendChild(sk);
   // カード強化
   body.appendChild(el("div", "", "<br><b>🔨 カード強化</b>"));
   body.appendChild(el("div", "muted", "同じカードを2枚以上持っていると、1枚を使って好きな1辺を+1できます（1種類につき1回・レベルとコストは変わりません）。"));
@@ -1202,6 +1289,8 @@ function startGame(info, handP, handC, first, round = 1) {
   G.state = { board: makeTiles().map(t => ({ card: null, owner: null, tile: t })), hands: { P: handP.slice(), C: handC.slice() }, turn: G.first };
   selectedHand = -1;
   busy = false;
+  G.used = G.used || {};   // スキルは1対戦に1回（サドンデスでも回復しない）
+  G.armed = {};
   $("home").classList.add("hidden");
   $("resultView").classList.add("hidden");
   $("gameView").classList.remove("hidden");
@@ -1228,6 +1317,7 @@ function render(anim = {}) {
       }
     } else {
       const ce = cardEl(cell.card, cell.owner, { cell });
+      if (cell.shield) ce.classList.add("shielded");
       if (anim.placed === p) ce.classList.add("placed");
       if (anim.flipped && anim.flipped.includes(p)) ce.classList.add("flip");
       div.appendChild(ce);
@@ -1236,7 +1326,8 @@ function render(anim = {}) {
   });
   const hp = $("handP"); hp.innerHTML = "";
   G.state.hands.P.forEach((cid, i) => {
-    const e = cardEl(cid, "P");
+    const e = cardEl(G.armed.wind ? winded(cid) : cid, "P");
+    if (G.armed.shield) e.classList.add("shielded");
     if (G.state.turn === "P" && !busy && !isOver(G.state)) {
       e.classList.add("selectable");
       e.onclick = () => { selectedHand = selectedHand === i ? -1 : i; render(); };
@@ -1246,11 +1337,12 @@ function render(anim = {}) {
   });
   const hc = $("handC"); hc.innerHTML = "";
   G.state.hands.C.forEach((cid, i) => {
-    const e = cardEl(cid, "C", { hidden: !rules.open });
+    const e = cardEl(cid, "C", { hidden: !rules.open && !G.reveal });
     if (anim.cpuPick === i) e.classList.add("selected");
     hc.appendChild(e);
   });
   const sc = countScore(G.state);
+  renderSkills();
   const live = !isOver(G.state);
   $("barP").classList.toggle("active", live && G.state.turn === "P");
   $("barC").classList.toggle("active", live && G.state.turn === "C");
@@ -1258,6 +1350,28 @@ function render(anim = {}) {
   $("scoreC").textContent = sc.C;
 }
 
+function renderSkills() {
+  const bar = $("skillBar"); bar.innerHTML = "";
+  if (G.mode !== "adv") return;
+  save.skills.forEach(k => {
+    const s = SKILLS.find(x => x.key === k);
+    if (!s) return;
+    const used = G.used[k], armed = G.armed[k];
+    const b = el("button", "small skill" + (armed ? " armed" : ""), `${s.icon} ${s.name}${used ? "（使用済み）" : armed ? "：次に置く1枚に使う" : ""}`);
+    b.title = s.desc;
+    b.disabled = !!used || busy || G.state.turn !== "P" || isOver(G.state)
+      || (k === "peek" && (rules.open || G.reveal)) || (k === "purify" && !G.state.board.some(c => c.tile));
+    b.onclick = () => useSkill(k);
+    bar.appendChild(b);
+  });
+}
+function useSkill(k) {
+  SFX.special();
+  if (k === "wind" || k === "shield") G.armed[k] = !G.armed[k];          // もう一度押すと取り消し
+  else if (k === "peek") { G.reveal = true; G.used.peek = 1; banner("見通し！"); }
+  else if (k === "purify") { G.state.board.forEach(c => { c.tile = null; }); G.used.purify = 1; banner("浄化！"); }
+  render();
+}
 function banner(text) {
   const b = el("div", "banner"); b.textContent = text;
   document.body.appendChild(b);
@@ -1344,8 +1458,12 @@ async function playerPlace(pos) {
   if (busy || selectedHand < 0) return;
   const game = G;
   busy = true;
+  if (G.armed.wind) { G.state.hands.P[selectedHand] = winded(G.state.hands.P[selectedHand]); G.used.wind = 1; }
+  const shield = !!G.armed.shield;
+  if (shield) G.used.shield = 1;
+  G.armed = {};
   const prev = G.state;
-  const res = applyMove(prev, selectedHand, pos);
+  const res = applyMove(prev, selectedHand, pos, { shield });
   selectedHand = -1;
   await playEvents(prev, res, pos);
   if (G !== game) return;
@@ -1429,7 +1547,14 @@ function gain(exp, gold) {
   const before = playerLv();
   save.exp += exp; save.gold += gold;
   let t = `経験値 +${exp}　／　💰 +${gold}`;
-  if (playerLv() > before) t += `<br>プレイヤーレベルが ${playerLv()} に上がった！ デッキコストの上限 +${playerLv() - before}`;
+  if (playerLv() > before) {
+    t += `<br>プレイヤーレベルが ${playerLv()} に上がった！ デッキコストの上限 +${playerLv() - before}`;
+    SKILLS.filter(s => s.lv > before && s.lv <= playerLv()).forEach(s => {
+      t += `<br>スキル「${s.icon} ${s.name}」を覚えた！`;
+      if (save.skills.length < skillSlots()) save.skills.push(s.key);
+    });
+    if (before < 6 && playerLv() >= 6) t += `<br>スキルを2個まで持ち込めるようになった！`;
+  }
   return t;
 }
 
